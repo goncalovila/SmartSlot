@@ -4,6 +4,7 @@ User Story:
 1. Eu como cliente quero verificar a disponibilidade, para evitar entrar num parque cheio.
   
 Acceptance criteria:
+
 - A web app deve consumir da API para exibir o número de lugares disponíveis
 
 - O número de lugares livres deve ser atualizado em tempo real, sem reload da web app
@@ -37,26 +38,55 @@ User Story:
 4. Eu como gestor quero receber alertas aquando da ocorrencia de um estacionamento abusivo, para que possa atuar sobre essa infração.
 
 Acceptance criteria:
+
 - O tempo de estacionamento deve ser guardado e atualizado, em tempo real
 
 - API deve fornecer endpoints para que a interface aceda ao dados relevantes
 
 ---
 
-5. Eu como responsável do estacionamento quero receber dados estatísticos, para que possa fazer decisões mais informadas.
+User Story:
+
+5. Eu como gestor quero aceder a dados de tempo médio de ocupação e rotação de veículos, para avaliar a eficiência e otimizar a alocação do espaço.
+
+Acceptance criteria:
 
 ---
 
-6. Eu como responsável do estacionamento quero poder adicionar subscrições mensais e lugares exclusivos, para melhor gestão dos mesmos.
+User Story:
+
+6. Eu como gestor quero poder, manualmente, definir estacionamentos como ocupados, para que possa alocar esse espaço para outros fins.
+
+Acceptance criteria:
 
 ---
 
-7. Eu como administrador quero receber alertas aquando da ocorrencia de um estacionamento indevido/abusivo, para que possa agilizar a resolução do problema.
+User Story:
+
+7. Eu como sistema simulador quero gerar fluxos de dados de eventos de ocupação num protocolo orientado a mensagens, para testar a ingestão de dados sem hardware.
+
+Acceptance criteria:
 
 ---
 
-8. Eu como responsável do estacionamento quero poder, manualmente, definir estacionamentos como ocupados, para que possa alocar esse espaço para outros fins.
+User Story:
+
+8. Eu como administrador de sistema quero monitorizar o tempo de inatividade dos sensores, para identificar falhas na geração de dados.
+
+Acceptance criteria:
 
 ---
 
-9. Eu como responsável do estacionamento quero ter acesso a uma dashboard, onde posso consultar dados estatísticos, em tempo real
+User Story:
+
+9. Eu como programador externo quero poder utilizar a API, para aceder a dados do parque de estacionamento.
+
+Acceptance criteria:
+
+---
+
+User Story:
+
+10. Eu como gestor quero poder configurar os limites de tempo máximo de ocupação via web portal, para ajustar dinamicamente as regras de negócio de deteção de infrações.
+
+Acceptance criteria:
