@@ -1,15 +1,16 @@
 # SmartSlot : Parking made simple
-**Sistema de gestão de estacionamentos privados**
 
-## Features:
+## brief description
 
-1. Sistema de deteção de matricula, que permite saída fácil (mãos-livres)
-2. Sistema de subscrição (com suporte à feature 1.)
-3. Sensores para detetar lugares livres/ocupados
-4. Lugares exclusivos (com suporte à feature 1.)
-5. Tracking de dados referentes ao uso do parque de estacionanento
-6. Marcação de lugares ocupados manualmente
+O projeto consiste no **desenvolvimento de uma plataforma web para a gestão de estacionamentos privados**, destinada tanto a clientes do estacionamento como aos respetivos gestores. A plataforma disponibilizará as seguintes funcionalidades:
 
+- disponibilização de dados estatísticos relativos à utilização do estacionamento, permitindo uma melhor monitorização do seu funcionamento
+
+- possibilidade de registar e gerir clientes com acesso exclusivo
+
+- visualização de um mapa do estacionamento, permitindo representar o estado e ocupação dos lugares
+
+- geração de alertas associados a situações de estacionamento abusivo
 
 ## Project Team:
 
