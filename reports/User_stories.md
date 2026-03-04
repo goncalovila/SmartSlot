@@ -21,16 +21,21 @@ Acceptance criteria:
 
 ---
 
-5. Eu como responsável do estacionamento quero receber dados estatísticos, para que possa fazer decisões mais informadas.
+5. Eu como gestor quero aceder a dados de tempo médio de ocupação e rotação de veículos, para avaliar a eficiência e otimizar a alocação do espaço.
 
 ---
 
-6. Eu como responsável do estacionamento quero poder adicionar subscrições mensais e lugares exclusivos, para melhor gestão dos mesmos.
+6. Eu como gestor quero poder, manualmente, definir estacionamentos como ocupados, para que possa alocar esse espaço para outros fins.
 
 ---
 
-7. Eu como responsável do estacionamento quero receber avisos aquando da ocorrencia de um estacionamento indevido/abusivo, para que possa agilizar a resolução do problema.
+7. Eu como sistema simulador quero gerar fluxos de dados de eventos de ocupação num protocolo orientado a mensagens, para testar a ingestão de dados sem hardware.
 
 ---
 
-8. Eu como responsável do estacionamento quero poder, manualmente, definir estacionamentos como ocupados, para que possa alocar esse espaço para outros fins.
+8. Eu como gestor quero que o sistema permita registar e armazenar dados de clientes com subscrição mensal, incluindo a associação a um lugar de estacionamento exclusivo, para permitir a gestão e controlo dessas subscrições.
+
+---
+
+9. Eu como responsável do estacionamento quero receber avisos aquando da ocorrencia de um estacionamento indevido/abusivo, para que possa agilizar a resolução do problema.
+ 
