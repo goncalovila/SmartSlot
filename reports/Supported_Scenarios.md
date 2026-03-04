@@ -71,7 +71,7 @@ Acceptance criteria:
 
 User Story:
 
-8. Eu como administrador de sistema quero monitorizar o tempo de inatividade dos sensores, para identificar falhas na geração de dados.
+8. Eu como gestor quero que o sistema permita registar e armazenar dados de clientes com subscrição mensal, incluindo a associação a um lugar de estacionamento exclusivo, para permitir a gestão e controlo dessas subscrições.
 
 Acceptance criteria:
 
@@ -87,6 +87,6 @@ Acceptance criteria:
 
 User Story:
 
-10. Eu como gestor quero poder configurar os limites de tempo máximo de ocupação via web portal, para ajustar dinamicamente as regras de negócio de deteção de infrações.
+10. Eu como gestor quero poder configurar os limites de tempo máximo de ocupação através da plataforma web, para ajustar dinamicamente as regras de negócio de deteção de infrações.
 
 Acceptance criteria:
