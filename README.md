@@ -15,7 +15,7 @@ A plataforma disponibilizará as seguintes funcionalidades:
 
 
 
-## Project Team:
+### Project Team:
 | Role | Name | Number |
 |------|------|--------|
 | Team Manager | Gonçalo Figueiredo | 125990 |
@@ -25,7 +25,7 @@ A plataforma disponibilizará as seguintes funcionalidades:
 
 
 
-## User Stores (12)
+### User Stores (12)
 
 # Cliente
 - **US01** - Aceder a dashboard de disponibilidade dos lugares em tempo real
@@ -70,6 +70,10 @@ O sistema ser composto por:
 | João Ribeiro | US01, US03, US09, US06 | 8 |
 
 
+
+## Link Figma
+
+- 
 
 # Instruções para correr o projeto .......fazer depois (opcional)
 # Badges (opcional, fica bonito)...........fazer depois(opcional)
