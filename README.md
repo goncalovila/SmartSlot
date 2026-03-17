@@ -26,28 +26,42 @@ A plataforma disponibilizará as seguintes funcionalidades:
 
 
 ### User Stores (12)
+### cliente
 
-# Cliente
 - **US01** - Aceder a dashboard de disponibilidade dos lugares em tempo real
-- **US02** - Consultar o histórico de ocupação de um parque
+
+- **US02** - Consultar o histórico de ocupação de um 
+parque
+
 - **US03** - Registar e autenticar conta na plataforma
+
 - **US04** - Aderir a um plano mensal de estacionamento
 
-# Gestor
+
+### Gestor
+
 - **US05** - Criar e editar informações do parque de estacionamento
+
 - **US06** - Definir o tipo e estado de cada lugar (livre, ocupado, etc)
+
 - **US07** - Aceder a dashboard detalhada com os dados em tempo real
+
 - **US08** - Receber alertas quando há um estacionamento abusivo
+
 - **US09** - Definir visibilidade do parque (publico ou privado)
+
 - **US10** - Convidar clientes para usar parque privado
+
 - **US11** - Gerir clientes que têm subscrição mensal
 
-# Administrador
+
+### Administrador
+
 - **US12** - Convidar novos gestores para a plataforma
 
 
 
-## Arquitetura
+### Arquitetura
 
 O sistema ser composto por:
 | Camada | Tecnologia |
@@ -60,7 +74,7 @@ O sistema ser composto por:
 
 
 
-## Divisão de Protótipos (Figma)
+### Divisão de Protótipos (Figma)
 
 | Membros | User Stories | Story Points |
 |--------|--------------|--------------|
@@ -71,7 +85,7 @@ O sistema ser composto por:
 
 
 
-## Link Figma
+### Link Figma
 
 - 
 
