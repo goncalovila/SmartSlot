@@ -89,5 +89,5 @@ O sistema ser composto por:
 
 - 
 
-# Instruções para correr o projeto .......fazer depois (opcional)
-# Badges (opcional, fica bonito)...........fazer depois(opcional)
+### Instruções para correr o projeto .......fazer depois (opcional)
+### Badges (opcional, fica bonito)...........fazer depois(opcional)
