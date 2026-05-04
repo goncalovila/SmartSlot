@@ -1,0 +1,124 @@
+package ua.ies.smartslot.service;
+
+import ua.ies.smartslot.repository.InvitationRepository;
+import ua.ies.smartslot.dto.AcceptInviteDTO;
+import ua.ies.smartslot.dto.CreateInviteDTO;
+import ua.ies.smartslot.dto.SendInviteDTO;
+import ua.ies.smartslot.dto.UpdateInviteStatusDTO;
+import ua.ies.smartslot.dto.ValidateTokenDTO;
+import ua.ies.smartslot.model.Invite;
+import ua.ies.smartslot.model.User;
+import ua.ies.smartslot.enums.InviteStatus;
+
+
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
+import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.mail.SimpleMailMessage;
+
+@Service
+public class AccessControlService {
+
+    @Autowired
+    private JavaMailSender mailSender;
+    
+    private final InvitationRepository invitationRepository;
+    private final UserService userService;
+    private final ParkManagementService parkManagementService;
+
+    public AccessControlService(InvitationRepository invitationRepository, UserService userService, ParkManagementService parkManagementService){
+        this.invitationRepository= invitationRepository;
+        this.userService= userService;
+        this.parkManagementService= parkManagementService;
+    }
+
+    @Transactional
+    public void saveInvite(CreateInviteDTO createInviteDTO){
+        String token = UUID.randomUUID().toString();
+        Invite invite= new Invite(token, InviteStatus.PENDING);
+
+        invitationRepository.save(invite);
+
+        sendEmail(token, createInviteDTO.getEmail());
+    }
+
+    private void sendEmail(String token, String email){
+        // Trocar link
+        String link= "https://cenaFrontend/register?token=" + token;
+
+        try {
+            SimpleMailMessage message = new SimpleMailMessage();
+            message.setTo(email);
+            message.setSubject("Convite para registo na SmartSlot");
+            message.setText(
+                "Foi convidado para se tornar Gestor na SmartSlot.\n\n" +
+                "Regista-te aqui:\n" + link
+            );
+
+            mailSender.send(message);
+
+        } catch (RuntimeException e) {
+            throw new RuntimeException("Erro ao enviar email");
+        }
+    }
+
+    public List<SendInviteDTO> getInvites(){
+        List<Invite> invites= invitationRepository.findAll();
+
+        List<SendInviteDTO> inviteDTOs= new ArrayList<>();
+
+        for(Invite invite: invites){
+            User manager= invite.getUser();
+            if(manager != null){
+                inviteDTOs.add(new SendInviteDTO(invite.getId(), invite.getStatus(), invite.getCreationDate(), invite.getExpireDate(), invite.getUser().getEmail()));
+            }else{
+                inviteDTOs.add(new SendInviteDTO(invite.getId(), invite.getStatus(), invite.getCreationDate(), invite.getExpireDate(), null));
+            }
+        }
+
+        return inviteDTOs;
+    }
+
+    public void updateStatus(Long id, UpdateInviteStatusDTO updateInviteStatusDTO){
+        Invite invite= invitationRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Convite não encontrado"));
+
+        invite.setStatus(updateInviteStatusDTO.getStatus());
+
+        invitationRepository.save(invite);
+    }
+
+    public ValidateTokenDTO validateToken(String token){
+        Invite invite = Optional.ofNullable(invitationRepository.findByToken(token))
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Convite não encontrado"));
+
+        boolean isValid = invite.getStatus() == InviteStatus.PENDING
+            && invite.getExpireDate().isAfter(LocalDateTime.now());
+
+        ValidateTokenDTO response= new ValidateTokenDTO(isValid);
+
+        return response;
+    }
+
+    @Transactional
+    public void acceptInvite(AcceptInviteDTO acceptInviteDTO, String token){
+        Invite invite = Optional.ofNullable(invitationRepository.findByToken(token))
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Convite não encontrado"));
+
+        User manager= userService.saveInvitedUser(acceptInviteDTO.getManager(), invite);
+
+        parkManagementService.savePark(acceptInviteDTO.getPark(), manager);
+        invite.setStatus(InviteStatus.ACCEPTED);
+
+        invitationRepository.save(invite);
+    }
+}
