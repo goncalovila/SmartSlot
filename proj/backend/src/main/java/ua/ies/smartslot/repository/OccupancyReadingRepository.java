@@ -7,7 +7,10 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+<<<<<<< HEAD
 import ua.ies.smartslot.enums.SpotType;
+=======
+>>>>>>> origin/develop
 import ua.ies.smartslot.model.OccupancyEvent;
 import ua.ies.smartslot.model.OccupancyEventId;
 
@@ -36,7 +39,11 @@ public interface OccupancyReadingRepository extends JpaRepository<OccupancyEvent
         AND oe.time <= :instant
         ORDER BY oe.time ASC
         """, nativeQuery = true)
+<<<<<<< HEAD
     List<OccupancyEvent> findEventsUntilInstantByParkAndType(@Param("parkId") Long parkId, @Param("type") SpotType type, @Param("instant") Instant instant);  
+=======
+    List<OccupancyEvent> findEventsUntilInstantByParkAndType(@Param("parkId") Long parkId, @Param("type") String type, @Param("instant") Instant instant);  
+>>>>>>> origin/develop
     
     @Query(value = """
         SELECT oe.*

@@ -1,12 +1,20 @@
 package ua.ies.smartslot.controller;
 
 import java.time.LocalDate;
+<<<<<<< HEAD
+=======
+import java.time.ZoneId;
+>>>>>>> origin/develop
 
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
+<<<<<<< HEAD
 import org.springframework.web.bind.annotation.RequestMapping;
+=======
+import org.springframework.web.bind.annotation.PathVariable;
+>>>>>>> origin/develop
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
@@ -28,7 +36,10 @@ import ua.ies.smartslot.security.CustomUserDetails;
 import ua.ies.smartslot.service.AnalyticsService;
 
 @RestController
+<<<<<<< HEAD
 @RequestMapping("/gestor")
+=======
+>>>>>>> origin/develop
 @Tag(name = "Analytics", description = "Endpoints analíticos de estatíticas e histórico de ocupação do parque de estacionamento")
 public class AnalyticsController {
  
@@ -38,7 +49,26 @@ public class AnalyticsController {
         this.analyticsService= analyticsService;
     }
 
+<<<<<<< HEAD
     @GetMapping("/parks/occupancy-history")
+=======
+    @GetMapping("/parks/{parkId}/occupancy-history/live")
+    public ResponseEntity<SendOccupancyHistoryDTO> getLiveOccupancyHistory(
+        @PathVariable Long parkId
+    ) {
+        return ResponseEntity.ok(
+            analyticsService.getOccupancyHistory(
+                parkId,
+                null,
+                LocalDate.now(ZoneId.of("Europe/Lisbon")),
+                null,
+                true
+            )
+        );
+    }
+
+    @GetMapping("/gestor/parks/occupancy-history")
+>>>>>>> origin/develop
     @Operation(
         summary = "Obter histórico de ocupação de um parque de estacionamento",
         description = "Devolve uma lista de objetos em que cada um corresponde ao número de lugares ocupados no parque de estacionamento num determinado instante. O intervalo temporal considerado pode corresponder a um dia, uma semana ou um mês."
@@ -79,6 +109,7 @@ public class AnalyticsController {
         @AuthenticationPrincipal CustomUserDetails principal,
         @RequestParam(required = false) SpotType type,
         @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,
+<<<<<<< HEAD
         @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate,
         @RequestParam(required = false, defaultValue = "false") boolean live
     ){
@@ -86,6 +117,14 @@ public class AnalyticsController {
     }
 
     @GetMapping("/parks/occupancy/current")
+=======
+        @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate
+    ){
+        return ResponseEntity.ok(analyticsService.getOccupancyHistory(principal.getParkId(), type, startDate, endDate, false));
+    }
+
+    @GetMapping("/parks/{parkId}/occupancy/current")
+>>>>>>> origin/develop
     @Operation(
         summary = "Obter ocupação atual de um parque de estacionamento",
         description = "Devolve o número de lugares ocupados no parque de estacionamento num determinado instante."
@@ -118,11 +157,19 @@ public class AnalyticsController {
             content = @Content
         )
     })
+<<<<<<< HEAD
     public ResponseEntity<CurrentOccupancyDTO> getCurrentOccupancy(@AuthenticationPrincipal CustomUserDetails principal) {
         return ResponseEntity.ok(analyticsService.getCurrentOccupancy(principal.getParkId()));
     }
 
     @GetMapping("/parks/history-dashboard/summary")
+=======
+    public ResponseEntity<CurrentOccupancyDTO> getCurrentOccupancy(@PathVariable Long parkId) {
+        return ResponseEntity.ok(analyticsService.getCurrentOccupancy(parkId));
+    }
+
+    @GetMapping("/gestor/parks/history-dashboard/summary")
+>>>>>>> origin/develop
     @Operation(
         summary = "Obter Dashboard de histórico de um parque de estacionamento",
         description = "Devolve o número total de entradas no parque de estacionamento, a taxa média de ocupação do parque de estacionamento e o tempo médio de permanência no estacionamento em formato ISO 8601."
@@ -159,7 +206,11 @@ public class AnalyticsController {
         return ResponseEntity.ok(analyticsService.getDetailedDashboardSummary(principal.getParkId()));
     }
 
+<<<<<<< HEAD
     @GetMapping("/parks/peak-times")
+=======
+    @GetMapping("/gestor/parks/peak-times")
+>>>>>>> origin/develop
     @Operation(
         summary = "Obter Horário de Pico para cada dia da semana de um parque de estacionamento",
         description = "Devolve, para cada dia da semana, a hora em que o parque de estacionamento regista a maior taxa de ocupação."
@@ -196,7 +247,11 @@ public class AnalyticsController {
         return ResponseEntity.ok(analyticsService.getPeakTimes(principal.getParkId()));
     }
 
+<<<<<<< HEAD
     @GetMapping("/parks/occupancy/max")
+=======
+    @GetMapping("/gestor/parks/occupancy/max")
+>>>>>>> origin/develop
     @Operation(
         summary = "Obter número de ocorrências de ocupação total por tipo de lugar de um parque de estacionamento",
         description = "Devolve para cada tipo de lugar de um parque de estacionamento, o número de vezes que estes estiveram totalmente ocupados."
@@ -233,7 +288,11 @@ public class AnalyticsController {
         return ResponseEntity.ok(analyticsService.getMaxOccupancy(principal.getParkId()));
     }
 
+<<<<<<< HEAD
     @GetMapping("/parks/occupancy/max/records")
+=======
+    @GetMapping("/gestor/parks/occupancy/max/records")
+>>>>>>> origin/develop
     @Operation(
         summary = "Obter registos de ocupação total por tipo de lugar",
         description = "Devolve os registos em que os lugares de um determinado tipo (ou todos, caso não seja especificado) estiveram totalmente ocupados num parque de estacionamento."

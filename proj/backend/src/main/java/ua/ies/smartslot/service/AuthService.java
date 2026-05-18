@@ -1,13 +1,26 @@
 package ua.ies.smartslot.service;
 
+<<<<<<< HEAD
+=======
+import java.util.List;
+
+>>>>>>> origin/develop
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
 
 import ua.ies.smartslot.model.User;
 import ua.ies.smartslot.repository.UserRepository;
+<<<<<<< HEAD
 import ua.ies.smartslot.dto.AuthConfirmationDTO;
 import ua.ies.smartslot.dto.CreateUserDTO;
 import ua.ies.smartslot.dto.CreateUserResponseDTO;
+=======
+import ua.ies.smartslot.security.CustomUserDetails;
+import ua.ies.smartslot.dto.AuthConfirmationDTO;
+import ua.ies.smartslot.dto.CreateUserDTO;
+import ua.ies.smartslot.dto.CreateUserResponseDTO;
+import ua.ies.smartslot.dto.ParkNameDTO;
+>>>>>>> origin/develop
 
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.stereotype.Service;
@@ -52,8 +65,58 @@ public class AuthService {
 
     public AuthConfirmationDTO buildAuthConfirmation(Authentication authentication) {
         if (authentication == null || !authentication.isAuthenticated()) {
+<<<<<<< HEAD
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Utilizador não autenticado");
         }
         return new AuthConfirmationDTO(authentication.getName(), authentication.getAuthorities().stream().map(GrantedAuthority::getAuthority).toList());
+=======
+            throw new ResponseStatusException(
+                HttpStatus.UNAUTHORIZED,
+                "Utilizador não autenticado"
+            );
+        }
+
+        Object principal = authentication.getPrincipal();
+        if (!(principal instanceof CustomUserDetails)) {
+            throw new ResponseStatusException(
+                HttpStatus.UNAUTHORIZED,
+                "Utilizador não autenticado"
+            );
+        }
+
+        CustomUserDetails user = (CustomUserDetails) principal;
+
+        String email = user.getEmail();
+
+        String name = user.getName();
+
+        List<String> authorities = authentication.getAuthorities()
+                .stream()
+                .map(GrantedAuthority::getAuthority)
+                .toList();
+
+        ParkNameDTO park = null;
+
+        if (authorities.contains("ROLE_MANAGER")) {
+            User manager = userRepository.findByEmail(email)
+                    .orElseThrow(() -> new ResponseStatusException(
+                            HttpStatus.NOT_FOUND,
+                            "Manager não encontrado"
+                    ));
+
+            park = new ParkNameDTO(
+                    manager.getPark().getId(),
+                    manager.getPark().getName(),
+                    manager.getPark().getVisibility()
+            );
+        }
+
+        return new AuthConfirmationDTO(
+                name,
+                email,
+                authorities,
+                park
+        );
+>>>>>>> origin/develop
     }
 }

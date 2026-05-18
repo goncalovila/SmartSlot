@@ -1,0 +1,1 @@
+Nesta diretoria devem ser colocadas todas as páginas vistas pelos vários tipos de utilizadores, organizando as mesmas por funcionalidades, por exemplo, colocar as views de histórico de ocupação juntas, as views de autenticação juntas, as de convidar novos gestores para o parque juntas, etc

@@ -5,6 +5,10 @@ import java.util.List;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;
+<<<<<<< HEAD
+=======
+import ua.ies.smartslot.enums.Visibility;
+>>>>>>> origin/develop
 
 @Getter
 @AllArgsConstructor
@@ -21,5 +25,10 @@ public class ParkFullInfoDTO {
 
     private Double subscriptionValue;
 
+<<<<<<< HEAD
+=======
+    private Visibility visibility;
+
+>>>>>>> origin/develop
     private List<FloorFullInfoDTO> floors;
 }

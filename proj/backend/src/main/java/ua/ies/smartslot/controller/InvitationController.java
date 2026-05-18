@@ -15,7 +15,10 @@ import jakarta.validation.Valid;
 import ua.ies.smartslot.dto.AcceptInviteDTO;
 import ua.ies.smartslot.dto.CreateInviteDTO;
 import ua.ies.smartslot.dto.SendInviteDTO;
+<<<<<<< HEAD
 import ua.ies.smartslot.dto.UpdateInviteStatusDTO;
+=======
+>>>>>>> origin/develop
 import ua.ies.smartslot.dto.ValidateTokenDTO;
 import ua.ies.smartslot.model.Invite;
 import ua.ies.smartslot.service.AccessControlService;
@@ -108,15 +111,26 @@ public class InvitationController {
         return ResponseEntity.ok(accessControlService.getInvites());
     }
 
+<<<<<<< HEAD
     @PatchMapping("/admin/invite/{id}/status")
     @Operation(
         summary = "Atualizar estado de um convite",
         description = "Atualiza o estado de um convite através do ID. Possíveis estados: PENDING, ACCEPTED, EXPIRED"
+=======
+    @PatchMapping("/admin/invite/{id}/cancel")
+    @Operation(
+        summary = "Cancelar um convite",
+        description = "Cancelar um convite manualmente, atualizando o estado para CANCELLED"
+>>>>>>> origin/develop
     )
     @ApiResponses(value = {
         @ApiResponse(
             responseCode = "204",
+<<<<<<< HEAD
             description = "Estado do convite atualizado com sucesso"
+=======
+            description = "Convite cancelado com sucesso"
+>>>>>>> origin/develop
         ),
         @ApiResponse(
             responseCode = "400",
@@ -142,8 +156,13 @@ public class InvitationController {
             content = @Content
         )
     })
+<<<<<<< HEAD
     public ResponseEntity<Void> patchInvite(@PathVariable Long id, @Valid @RequestBody UpdateInviteStatusDTO updateInviteStatusDTO){      
         accessControlService.updateStatus(id, updateInviteStatusDTO);
+=======
+    public ResponseEntity<Void> cancelInvite(@PathVariable Long id){      
+        accessControlService.cancelInvite(id);
+>>>>>>> origin/develop
         return ResponseEntity.noContent().build();
     }
 

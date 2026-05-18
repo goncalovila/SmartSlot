@@ -1,0 +1,1 @@
+Nesta diretoria deve ser colocado layouts básicos para serem reutilizados e evitar repetição de código, por exempplo navbars, headers, etc

@@ -44,7 +44,11 @@ public class AuthController {
         this.authService= authService;
     }
 
+<<<<<<< HEAD
     @PostMapping("/regist")
+=======
+    @PostMapping("/register")
+>>>>>>> origin/develop
     @Operation(
         summary = "Registar utilizador",
         description = "Cria um novo utilizador no sistema com os dados enviados no corpo do pedido."

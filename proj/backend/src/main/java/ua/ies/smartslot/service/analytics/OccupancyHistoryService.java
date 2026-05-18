@@ -83,7 +83,11 @@ public class OccupancyHistoryService {
                     park.getClosureTime(), zoneId);
         }
 
+<<<<<<< HEAD
         return new SendOccupancyHistoryDTO(type, totalSpots, points, isLive);
+=======
+        return new SendOccupancyHistoryDTO(type, totalSpots, points, isLive, park.getOpenTime(), park.getClosureTime());
+>>>>>>> origin/develop
     }
 
     /**
@@ -207,7 +211,11 @@ public class OccupancyHistoryService {
         if (type == null) {
             return occupancyReadingRepository.findEventsUntilInstantByPark(parkId, endInstant);
         }
+<<<<<<< HEAD
         return occupancyReadingRepository.findEventsUntilInstantByParkAndType(parkId, type, endInstant);
+=======
+        return occupancyReadingRepository.findEventsUntilInstantByParkAndType(parkId, type.name(), endInstant);
+>>>>>>> origin/develop
     }
 
     private List<Instant> buildInstants(LocalDateTime start, LocalDateTime end, ZoneId zoneId, Duration step) {
@@ -301,7 +309,11 @@ public class OccupancyHistoryService {
         parkRepository.findById(parkId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Parque não encontrado"));
 
+<<<<<<< HEAD
         long occupiedSpots = spotRepository.countOccupiedSpotsById(parkId);
+=======
+        long occupiedSpots = spotRepository.countOccupiedByParkId(parkId);
+>>>>>>> origin/develop
 
         return new CurrentOccupancyDTO(occupiedSpots, Instant.now());
     }

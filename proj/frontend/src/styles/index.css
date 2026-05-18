@@ -1,0 +1,200 @@
+@import "tailwindcss";
+
+/* ─── Design Tokens ────────────────────────────────────────────────────────────
+   Single source of truth for the SmartSlot colour palette.
+   Use these in components via Tailwind: bg-primary, text-primary, etc.
+   ─────────────────────────────────────────────────────────────────────────── */
+@theme {
+  /* Brand greens — taken from ParkList */
+  --color-primary:         #15803d;
+  --color-primary-hover:   #166534;
+  --color-primary-light:   #dcfce7;
+  --color-primary-muted:   #86efac;
+  --color-primary-subtle:  #f0fdf4;
+
+  --color-gradient-light:  #16a34a;
+  --color-gradient-dark:   #15803d;
+
+  /* Spot-type accent colours */
+  --color-electric:        #2563eb;   /* blue-600  */
+  --color-reduced:         #60a5fa;   /* blue-400  */
+  --color-moto:            #f97316;   /* orange-500 */
+  --color-standard:        #10b981;   /* emerald-500 */
+  --color-booked:          #a855f7;
+  /* Feedback */
+  --color-danger:          #dc2626;
+  --color-danger-light:    #fee2e2;
+  --color-danger-border:   #fca5a5;
+
+  /* Neutrals */
+  --color-surface:         #ffffff;
+  --color-border:          #e5e7eb;
+  --color-border-light:    #f0f0f0;
+  --color-text:            #111827;
+  --color-text-muted:      #6b7280;
+  --color-text-subtle:     #9ca3af;
+  --color-bg:              #f9fafb;
+}
+
+/* ─── Base ─────────────────────────────────────────────────────────────────────
+   Applied globally — resets and typography only, no component logic here.
+   ─────────────────────────────────────────────────────────────────────────── */
+@layer base {
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+
+  body {
+    background-color: var(--color-bg);
+    color: var(--color-text);
+    font-family: 'DM Sans', 'Segoe UI', sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+}
+
+/* ─── Components ───────────────────────────────────────────────────────────────
+   Extracted from repeated Tailwind class combos across all components.
+   Use these class names in JSX instead of repeating long utility strings.
+   ─────────────────────────────────────────────────────────────────────────── */
+@layer components {
+
+  /* -- Cards & Surfaces -- */
+
+  /* White panel with border — used in ManagerSummaryCard, MaxOccupancy,
+     PeakTimes, OccupancyHistoryChart inner panel, MaxOccupancyRecords */
+  .card {
+    @apply bg-white rounded-2xl border border-gray-200 shadow-sm p-6;
+  }
+
+  /* Taller auth card — LoginSection, RegisterSection */
+  .card-auth {
+    @apply bg-white rounded-3xl shadow-lg p-8 w-full max-w-sm;
+  }
+
+  /* Circular icon avatar at the top of auth cards */
+  .card-auth__icon {
+    @apply w-20 h-20 rounded-full bg-primary flex items-center justify-center text-white;
+  }
+
+
+  /* -- Buttons -- */
+
+  /* Full-width solid primary — "Entrar", "Registar conta" submit */
+  .btn-primary {
+    @apply w-full bg-primary text-white text-lg font-bold py-4 rounded-2xl
+           hover:bg-primary-hover transition cursor-pointer;
+  }
+
+  /* Full-width outlined primary — secondary actions */
+  .btn-outline {
+    @apply w-full border border-primary text-primary text-base font-bold py-3
+           rounded-2xl hover:bg-primary-subtle transition cursor-pointer;
+  }
+
+  /* Small solid primary — filter buttons, "View" in MaxOccupancy */
+  .btn-sm {
+    @apply px-5 py-2 rounded-lg bg-primary text-white text-sm font-semibold
+           hover:bg-primary-hover transition cursor-pointer;
+  }
+
+  /* Ghost link button — "Voltar" */
+  .btn-ghost {
+    @apply block mx-auto text-base font-semibold text-gray-600
+           hover:text-primary transition cursor-pointer;
+  }
+
+  /* Time-range toggle (Day / Week / Month in OccupancyHistoryChart) */
+  .btn-range {
+    @apply px-4 py-2 rounded-lg text-sm font-semibold transition cursor-pointer;
+  }
+  .btn-range--active   { @apply bg-primary text-white; }
+  .btn-range--inactive { @apply bg-gray-100 text-gray-600; }
+
+
+  /* -- Form elements -- */
+
+  /* Input wrapper row (icon + input [+ toggle]) */
+  .input-field {
+    @apply flex items-center gap-4 border border-gray-300 rounded-2xl px-4 py-3;
+  }
+
+  /* Bare input inside .input-field */
+  .input-field input {
+    @apply w-full outline-none text-lg text-gray-700 placeholder:text-gray-400 bg-transparent;
+  }
+
+  /* Form field label */
+  .field-label {
+    @apply block text-lg font-semibold text-gray-700 mb-3;
+  }
+
+  /* Inline error banner */
+  .error-banner {
+    @apply flex items-center gap-3 rounded-2xl border border-danger-border
+           bg-danger-light px-5 py-4 text-danger;
+  }
+
+
+  /* -- Section headings & status text -- */
+
+  /* Green heading used in every analytics section */
+  .section-title {
+    @apply text-lg font-semibold text-primary mb-8;
+  }
+
+  /* Muted loading / empty state text */
+  .status-loading {
+    @apply text-sm text-gray-400;
+  }
+
+  /* Red error text */
+  .status-error {
+    @apply text-sm text-danger;
+  }
+
+
+  /* -- ParkList sidebar -- */
+
+  /* Search bar container */
+  .park-search {
+    @apply flex items-center gap-2 bg-gray-100 rounded-xl px-3.5 py-2.5
+           text-sm text-gray-400 w-full;
+  }
+  .park-search input {
+    @apply bg-transparent border-none outline-none w-full text-sm text-gray-700
+           placeholder:text-gray-400;
+  }
+
+  /* Filter pill (Todos / Elétricos / etc.) */
+  .filter-pill {
+    @apply shrink-0 px-3.5 py-1.5 rounded-full text-[13px] font-medium
+           border border-border text-text-muted
+           hover:border-primary hover:text-primary transition cursor-pointer;
+  }
+  .filter-pill--active {
+    @apply bg-primary border-primary text-white hover:border-primary hover:text-white;
+  }
+
+  /* Individual park card in the sidebar list */
+  .park-card {
+    @apply w-full text-left flex flex-col gap-1.5 p-3.5 rounded-xl shadow-sm
+           border border-border bg-white
+           hover:border-gradient-light hover:shadow-sm transition cursor-pointer;
+  }
+  .park-card--selected {
+    @apply border-transparent text-white;
+    background: linear-gradient(135deg, #16a34a, #15803d);
+  }
+  /* Status badge on park card */
+  .park-badge {
+    @apply shrink-0 text-[10px] font-bold tracking-wide px-2 py-0.5 rounded-full;
+  }
+  .park-badge--selected  { @apply bg-white/25 text-white; }
+  .park-badge--available { @apply bg-primary-light text-primary; }
+  .park-badge--full      { @apply bg-danger-light text-danger; }
+
+  /* Thin occupancy progress bar */
+  .progress-track {
+    @apply w-full h-1.25 bg-black/8 rounded-full overflow-hidden mt-0.5;
+  }
+}

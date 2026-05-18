@@ -106,7 +106,11 @@ public class AnalyticsService {
         }
 
         // encontrar a hora com mais eventos
+<<<<<<< HEAD
         int bestHour = 24;
+=======
+        int bestHour = -1;
+>>>>>>> origin/develop
         int maxCount = -1;
 
         for (Map.Entry<Integer, Integer> entry : hourCounts.entrySet()){

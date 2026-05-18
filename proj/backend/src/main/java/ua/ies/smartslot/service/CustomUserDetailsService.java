@@ -35,6 +35,10 @@ public class CustomUserDetailsService implements UserDetailsService{
         if(user.getRole() == Role.CLIENT || user.getRole() == Role.ADMIN){
             return new CustomUserDetails(
                     user.getId(),
+<<<<<<< HEAD
+=======
+                    user.getName(),
+>>>>>>> origin/develop
                     user.getEmail(),
                     user.getPasswordHash(),
                     null,
@@ -44,6 +48,10 @@ public class CustomUserDetailsService implements UserDetailsService{
         }else{
             return new CustomUserDetails(
                     user.getId(),
+<<<<<<< HEAD
+=======
+                    user.getName(),
+>>>>>>> origin/develop
                     user.getEmail(),
                     user.getPasswordHash(),
                     user.getPark().getId(),

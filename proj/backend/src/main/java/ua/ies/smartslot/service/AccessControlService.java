@@ -4,7 +4,10 @@ import ua.ies.smartslot.repository.InvitationRepository;
 import ua.ies.smartslot.dto.AcceptInviteDTO;
 import ua.ies.smartslot.dto.CreateInviteDTO;
 import ua.ies.smartslot.dto.SendInviteDTO;
+<<<<<<< HEAD
 import ua.ies.smartslot.dto.UpdateInviteStatusDTO;
+=======
+>>>>>>> origin/develop
 import ua.ies.smartslot.dto.ValidateTokenDTO;
 import ua.ies.smartslot.model.Invite;
 import ua.ies.smartslot.model.User;
@@ -18,11 +21,19 @@ import java.util.Optional;
 import java.util.UUID;
 
 import org.springframework.beans.factory.annotation.Autowired;
+<<<<<<< HEAD
+=======
+import org.springframework.beans.factory.annotation.Value;
+>>>>>>> origin/develop
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.mail.javamail.JavaMailSender;
+<<<<<<< HEAD
+=======
+import org.springframework.scheduling.annotation.Scheduled;
+>>>>>>> origin/develop
 import org.springframework.mail.SimpleMailMessage;
 
 @Service
@@ -30,6 +41,12 @@ public class AccessControlService {
 
     @Autowired
     private JavaMailSender mailSender;
+<<<<<<< HEAD
+=======
+
+    @Value("${frontend.url}")
+    private String frontendUrl;
+>>>>>>> origin/develop
     
     private final InvitationRepository invitationRepository;
     private final UserService userService;
@@ -53,7 +70,11 @@ public class AccessControlService {
 
     private void sendEmail(String token, String email){
         // Trocar link
+<<<<<<< HEAD
         String link= "https://cenaFrontend/register?token=" + token;
+=======
+        String link= frontendUrl + "/createManagerPark?token=" + token;
+>>>>>>> origin/develop
 
         try {
             SimpleMailMessage message = new SimpleMailMessage();
@@ -77,6 +98,18 @@ public class AccessControlService {
         List<SendInviteDTO> inviteDTOs= new ArrayList<>();
 
         for(Invite invite: invites){
+<<<<<<< HEAD
+=======
+            if (
+                invite.getStatus() == InviteStatus.PENDING &&
+                invite.getExpireDate().isBefore(LocalDateTime.now())
+            ) {
+                invite.setStatus(InviteStatus.EXPIRED);
+
+                invitationRepository.save(invite);
+            }
+
+>>>>>>> origin/develop
             User manager= invite.getUser();
             if(manager != null){
                 inviteDTOs.add(new SendInviteDTO(invite.getId(), invite.getStatus(), invite.getCreationDate(), invite.getExpireDate(), invite.getUser().getEmail()));
@@ -88,11 +121,23 @@ public class AccessControlService {
         return inviteDTOs;
     }
 
+<<<<<<< HEAD
     public void updateStatus(Long id, UpdateInviteStatusDTO updateInviteStatusDTO){
         Invite invite= invitationRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Convite não encontrado"));
 
         invite.setStatus(updateInviteStatusDTO.getStatus());
+=======
+    public void cancelInvite(Long id){
+        Invite invite= invitationRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Convite não encontrado"));
+        
+        if(invite.getStatus() != InviteStatus.PENDING){
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Apenas é possível cancelar convites pendentes");
+        }
+
+        invite.setStatus(InviteStatus.CANCELLED);
+>>>>>>> origin/develop
 
         invitationRepository.save(invite);
     }
@@ -114,6 +159,13 @@ public class AccessControlService {
         Invite invite = Optional.ofNullable(invitationRepository.findByToken(token))
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Convite não encontrado"));
 
+<<<<<<< HEAD
+=======
+        if(invite.getStatus() != InviteStatus.PENDING){
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Convite inválido");
+        }
+
+>>>>>>> origin/develop
         User manager= userService.saveInvitedUser(acceptInviteDTO.getManager(), invite);
 
         parkManagementService.savePark(acceptInviteDTO.getPark(), manager);
@@ -121,4 +173,28 @@ public class AccessControlService {
 
         invitationRepository.save(invite);
     }
+<<<<<<< HEAD
+=======
+
+    @Scheduled(fixedRate = 3600000)
+    public void expireInvites() {
+
+        List<Invite> expiredInvites =
+            invitationRepository
+                .findByStatusAndExpireDateBefore(
+                    InviteStatus.PENDING,
+                    LocalDateTime.now()
+                );
+
+        if (expiredInvites.isEmpty()) {
+            return;
+        }
+
+        for (Invite invite : expiredInvites) {
+            invite.setStatus(InviteStatus.EXPIRED);
+        }
+
+        invitationRepository.saveAll(expiredInvites);
+    }
+>>>>>>> origin/develop
 }
