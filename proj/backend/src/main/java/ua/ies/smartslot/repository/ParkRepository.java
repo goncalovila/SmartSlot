@@ -22,8 +22,4 @@ public interface ParkRepository extends JpaRepository<Park, Long> {
         WHERE p.id = :id
     """)
     Optional<Park> findByIdWithFullInfo(@Param("id") Long id); 
-<<<<<<< HEAD
-=======
-
->>>>>>> origin/develop
 }

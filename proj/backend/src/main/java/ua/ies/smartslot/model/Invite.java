@@ -2,11 +2,8 @@ package ua.ies.smartslot.model;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
-<<<<<<< HEAD
-=======
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
->>>>>>> origin/develop
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -18,13 +15,10 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.time.LocalDateTime;
-<<<<<<< HEAD
-=======
 
 import org.hibernate.annotations.OnDelete;
 import org.hibernate.annotations.OnDeleteAction;
 
->>>>>>> origin/develop
 import ua.ies.smartslot.enums.InviteStatus;
 
 @Entity
@@ -41,10 +35,7 @@ public class Invite {
     private String token;
     
     @NotNull
-<<<<<<< HEAD
-=======
     @Enumerated(EnumType.STRING)
->>>>>>> origin/develop
     private InviteStatus status;
 
     @NotNull
@@ -54,10 +45,6 @@ public class Invite {
     private LocalDateTime expireDate;
 
     @OneToOne
-<<<<<<< HEAD
-    @JoinColumn(name = "user_id", unique = true)
-    private User user;
-=======
     @OnDelete(action = OnDeleteAction.CASCADE)
     @JoinColumn(
         name = "user_id",
@@ -66,7 +53,6 @@ public class Invite {
     )
    private User user;
 
->>>>>>> origin/develop
 
     public Invite(String token, InviteStatus status) {
         this.token = token;

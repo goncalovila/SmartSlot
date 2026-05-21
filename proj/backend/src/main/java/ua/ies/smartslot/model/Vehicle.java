@@ -1,11 +1,8 @@
 package ua.ies.smartslot.model;
 
-<<<<<<< HEAD
-=======
 import org.hibernate.annotations.OnDelete;
 import org.hibernate.annotations.OnDeleteAction;
 
->>>>>>> origin/develop
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 import lombok.*;
@@ -26,10 +23,7 @@ public class Vehicle {
 
     @ManyToOne
     @JoinColumn(name = "user_id")
-<<<<<<< HEAD
-=======
     @OnDelete(action = OnDeleteAction.CASCADE)
->>>>>>> origin/develop
     private User owner;
     
     public Vehicle(String licensePlate, User owner){

@@ -13,35 +13,23 @@ import ua.ies.smartslot.dto.UpdateUserDTO;
 import ua.ies.smartslot.dto.UpdateUserPasswordDTO;
 import ua.ies.smartslot.enums.Role;
 import ua.ies.smartslot.model.Invite;
-<<<<<<< HEAD
-import ua.ies.smartslot.model.User;
-=======
 import ua.ies.smartslot.model.Park;
 import ua.ies.smartslot.model.User;
 import ua.ies.smartslot.repository.ParkRepository;
->>>>>>> origin/develop
 import ua.ies.smartslot.repository.UserRepository;
 
 @Service
 public class UserService {
     
     private final UserRepository userRepository;
-<<<<<<< HEAD
-=======
     private final ParkRepository parkRepository;
->>>>>>> origin/develop
 
     @Autowired
     private PasswordEncoder passwordEncoder;
 
-<<<<<<< HEAD
-    public UserService(UserRepository userRepository){
-        this.userRepository= userRepository;
-=======
     public UserService(UserRepository userRepository, ParkRepository parkRepository){
         this.userRepository= userRepository;
         this.parkRepository= parkRepository;
->>>>>>> origin/develop
     }
 
     public User saveUser(CreateUserDTO userDTO) {
@@ -57,12 +45,9 @@ public class UserService {
     }
 
     private User createAndSaveUser(CreateUserDTO userDTO, Role role) {
-<<<<<<< HEAD
-=======
         if(userRepository.existsByEmail(userDTO.getEmail())){
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Email já usado");
         }
->>>>>>> origin/develop
         String hashedPassword = passwordEncoder.encode(userDTO.getPassword());
 
         User user = new User(
@@ -77,9 +62,6 @@ public class UserService {
 
     @Transactional
     public void deleteUser(Long id){
-<<<<<<< HEAD
-        userRepository.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Utilizador não encontrado"));
-=======
         User user= userRepository.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Utilizador não encontrado"));
 
         Park park= user.getPark();
@@ -88,18 +70,13 @@ public class UserService {
             parkRepository.delete(park);
         }
         
->>>>>>> origin/develop
         userRepository.deleteById(id);
     }
 
     public UserResponseDTO getUserProfile(Long id){
         User user= userRepository.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Utilizador não encontrado"));
 
-<<<<<<< HEAD
-        return new UserResponseDTO(user.getId(), user.getName(), user.getEmail());
-=======
         return new UserResponseDTO(user.getId(), user.getName(), user.getEmail(), user.getRole());
->>>>>>> origin/develop
     }
 
     public UserResponseDTO updateUserProfile(Long id, UpdateUserDTO dto){
@@ -114,11 +91,7 @@ public class UserService {
         }
         userRepository.save(user);
 
-<<<<<<< HEAD
-        return new UserResponseDTO(user.getId(), user.getName(), user.getEmail());
-=======
         return new UserResponseDTO(user.getId(), user.getName(), user.getEmail(), user.getRole());
->>>>>>> origin/develop
     }
 
     public void updateClientPassword(Long id, UpdateUserPasswordDTO dto) {

@@ -7,10 +7,7 @@ import ua.ies.smartslot.dto.OccupancyDashboardDTO.SpotTypeStats;
 import ua.ies.smartslot.dto.OccupancySummaryDTO;
 import ua.ies.smartslot.enums.SpotState;
 import ua.ies.smartslot.enums.SpotType;
-<<<<<<< HEAD
-=======
 import ua.ies.smartslot.enums.Visibility;
->>>>>>> origin/develop
 import ua.ies.smartslot.exception.ResourceNotFoundException;
 import ua.ies.smartslot.repository.ParkRepository;
 import ua.ies.smartslot.repository.SpotRepository;
@@ -27,16 +24,10 @@ public class OccupancyService {
      * CLIENT-FACING DASHBOARD: Shows occupancy stats with ACTIVE spots
      * OCCUPIED/ACTIVE SLOTS
      */
-<<<<<<< HEAD
-    public List<OccupancySummaryDTO> getAllParksOccupancySimple(SpotType type) {
-        return parkRepository.findAll().stream()
-                // map each Park in the stream to a corresponding ParkSummaryDTO
-=======
     public List<OccupancySummaryDTO> getAllPublicParksOccupancySimple(SpotType type) {
         return parkRepository.findAll().stream()
                 // map each Park in the stream to a corresponding ParkSummaryDTO
                 .filter(park -> park.getVisibility() == Visibility.PUBLIC)
->>>>>>> origin/develop
                 .map(park -> {
                     OccupancySummaryDTO dto = new OccupancySummaryDTO();
 

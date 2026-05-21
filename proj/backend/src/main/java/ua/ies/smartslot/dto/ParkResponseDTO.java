@@ -1,11 +1,8 @@
 package ua.ies.smartslot.dto;
 import lombok.AllArgsConstructor;
 import lombok.Data;
-<<<<<<< HEAD
-=======
 import ua.ies.smartslot.enums.Visibility;
 
->>>>>>> origin/develop
 import java.time.LocalTime;
 
 @Data
@@ -18,8 +15,5 @@ public class ParkResponseDTO {
     private LocalTime closureTime;
     private String manager_email;
     private Double subscriptionValue;
-<<<<<<< HEAD
-=======
     private Visibility visibility;
->>>>>>> origin/develop
 }

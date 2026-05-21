@@ -23,15 +23,9 @@ public class OccupancyController {
     private final OccupancyService occupancyService;
     private final ParkManagementService parkManagementService;
 
-<<<<<<< HEAD
-    @GetMapping("/parks")
-    public ResponseEntity<List<OccupancySummaryDTO>> getAllParks(@RequestParam(required = false) SpotType type) {
-        return new ResponseEntity<>(occupancyService.getAllParksOccupancySimple(type), HttpStatus.OK);
-=======
     @GetMapping("/parks/public")
     public ResponseEntity<List<OccupancySummaryDTO>> getAllPublicParks(@RequestParam(required = false) SpotType type) {
         return new ResponseEntity<>(occupancyService.getAllPublicParksOccupancySimple(type), HttpStatus.OK);
->>>>>>> origin/develop
     }
 
     @GetMapping("/parks/{id}/dashboard")

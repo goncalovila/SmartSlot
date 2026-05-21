@@ -4,10 +4,7 @@ import java.time.LocalTime;
 
 import lombok.Getter;
 import lombok.Setter;
-<<<<<<< HEAD
-=======
 import ua.ies.smartslot.enums.Visibility;
->>>>>>> origin/develop
 
 @Getter
 @Setter
@@ -17,8 +14,5 @@ public class UpdateParkDTO {
     private LocalTime openTime;
     private LocalTime closureTime;
     private Double subscriptionValue;
-<<<<<<< HEAD
-=======
     private Visibility visibility;
->>>>>>> origin/develop
 }

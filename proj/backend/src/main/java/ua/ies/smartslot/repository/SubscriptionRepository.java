@@ -19,10 +19,6 @@ public interface SubscriptionRepository extends JpaRepository<Subscription, Long
     Subscription findByIdAndUserId(Long subId, Long userId);
 
     boolean existsByIdAndUser_Id(Long subId, Long userId);
-<<<<<<< HEAD
-}
-=======
 
     Subscription findBySpotId(Long spotId);
 }
->>>>>>> origin/develop

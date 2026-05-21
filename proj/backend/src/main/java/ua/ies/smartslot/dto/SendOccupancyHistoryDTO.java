@@ -1,9 +1,6 @@
 package ua.ies.smartslot.dto;
 
-<<<<<<< HEAD
-=======
 import java.time.LocalTime;
->>>>>>> origin/develop
 import java.util.List;
 
 import ua.ies.smartslot.enums.SpotType;
@@ -15,12 +12,6 @@ public class SendOccupancyHistoryDTO {
     private long totalSpots;
 
     private boolean isLive;
-<<<<<<< HEAD
-    
-    private List<OccupancyHistoryPointDTO> points;
-
-    public SendOccupancyHistoryDTO(SpotType type, long totalSpots, List<OccupancyHistoryPointDTO> points, boolean isLive) {
-=======
 
     private LocalTime openTime;
 
@@ -29,13 +20,10 @@ public class SendOccupancyHistoryDTO {
     private List<OccupancyHistoryPointDTO> points;
 
     public SendOccupancyHistoryDTO(SpotType type, long totalSpots, List<OccupancyHistoryPointDTO> points, boolean isLive, LocalTime openTime, LocalTime closureTime) {
->>>>>>> origin/develop
         this.type = type;
         this.totalSpots = totalSpots;
         this.points = points;
         this.isLive= isLive;
-<<<<<<< HEAD
-=======
         this.openTime= openTime;
         this.closureTime= closureTime;
     }
@@ -46,7 +34,6 @@ public class SendOccupancyHistoryDTO {
 
     public LocalTime getClosureTime() {
         return closureTime;
->>>>>>> origin/develop
     }
 
     public SpotType getType() {

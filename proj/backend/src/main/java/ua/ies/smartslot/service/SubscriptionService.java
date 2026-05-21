@@ -10,11 +10,6 @@ import org.springframework.web.server.ResponseStatusException;
 import ua.ies.smartslot.dto.SpotResponseDTO;
 import ua.ies.smartslot.dto.SubscriptionResponseDTO;
 import ua.ies.smartslot.enums.SpotState;
-<<<<<<< HEAD
-import ua.ies.smartslot.model.*;
-import ua.ies.smartslot.repository.*;
-import java.util.ArrayList;
-=======
 import ua.ies.smartslot.model.Park;
 import ua.ies.smartslot.model.ParkingSpot;
 import ua.ies.smartslot.model.Subscription;
@@ -26,7 +21,6 @@ import ua.ies.smartslot.repository.UserRepository;
 import ua.ies.smartslot.repository.VehicleRepository;
 import java.util.ArrayList;
 import java.util.Comparator;
->>>>>>> origin/develop
 import java.util.List;
 
 @Service
@@ -37,10 +31,7 @@ public class SubscriptionService {
     private final ParkRepository parkRepository;
     private final SpotRepository spotRepository;
     private final UserRepository userRepository;
-<<<<<<< HEAD
-=======
     private final VehicleRepository vehicleRepository;
->>>>>>> origin/develop
 
     @Transactional
     public SubscriptionResponseDTO subscribe(Long userId, Long spotId) {
@@ -50,15 +41,6 @@ public class SubscriptionService {
         ParkingSpot spot = spotRepository.findById(spotId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Lugar não encontrado"));
 
-<<<<<<< HEAD
-        Park park= spot.getSection().getFloor().getPark();
-        if(park.getSubscriptionValue() == null){
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Este parque não disponibiliza subscrição mensal");
-        }
-        if (subscriptionRepository.findByUserIdAndSpotId(userId, spotId) != null) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"O utilizador já tem uma reserva para esse lugar");
-        }else if(!spot.isBookable() || spot.getState() == SpotState.BOOKED || spot.getState() == SpotState.INACTIVE){
-=======
         return createSubscription(user, spot);
     }
 
@@ -101,7 +83,6 @@ public class SubscriptionService {
         if (subscriptionRepository.findByUserIdAndSpotId(userId, spotId) != null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"O utilizador já tem uma reserva para esse lugar");
         }else if(!isAvailableForSubscription(spot)){
->>>>>>> origin/develop
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"O lugar não está disponível para reserva.");
         }
 
@@ -111,11 +92,7 @@ public class SubscriptionService {
 
         subscriptionRepository.save(sub);
 
-<<<<<<< HEAD
-        return new SubscriptionResponseDTO(sub.getId(), sub.getStartDate(), new SpotResponseDTO(sub.getSpot().getId(), sub.getSpot().getName(), sub.getSpot().getType()));
-=======
         return toSubscriptionResponseDTO(sub);
->>>>>>> origin/develop
     }
 
     public List<SubscriptionResponseDTO> getClientSubscription(Long userId) {
@@ -125,11 +102,7 @@ public class SubscriptionService {
         List<Subscription> subscriptions= subscriptionRepository.findByUserId(userId);
         List<SubscriptionResponseDTO> subscriptionsDTOs= new ArrayList<>();
         for(Subscription sub: subscriptions){
-<<<<<<< HEAD
-            subscriptionsDTOs.add(new SubscriptionResponseDTO(sub.getId(), sub.getStartDate(), new SpotResponseDTO(sub.getSpot().getId(), sub.getSpot().getName(), sub.getSpot().getType())));
-=======
             subscriptionsDTOs.add(toSubscriptionResponseDTO(sub));
->>>>>>> origin/develop
         }
         return subscriptionsDTOs;
     }
@@ -141,11 +114,7 @@ public class SubscriptionService {
         List<Subscription> subscriptions= subscriptionRepository.findBySpotSectionFloorParkId(parkId);
         List<SubscriptionResponseDTO> subscriptionsDTOs= new ArrayList<>();
         for(Subscription sub: subscriptions){
-<<<<<<< HEAD
-            subscriptionsDTOs.add(new SubscriptionResponseDTO(sub.getId(), sub.getStartDate(), new SpotResponseDTO(sub.getSpot().getId(), sub.getSpot().getName(), sub.getSpot().getType())));
-=======
             subscriptionsDTOs.add(toSubscriptionResponseDTO(sub));
->>>>>>> origin/develop
         }
         return subscriptionsDTOs;
     }
@@ -172,8 +141,6 @@ public class SubscriptionService {
         cancelSubscription(sub);
     }
 
-<<<<<<< HEAD
-=======
     @Transactional
     public void cancelParkSubscriptions(Long parkId) {
         Park park = parkRepository.findById(parkId)
@@ -195,15 +162,11 @@ public class SubscriptionService {
         parkRepository.save(park);
     }
 
->>>>>>> origin/develop
     private void cancelSubscription(Subscription sub) {
         sub.getSpot().setState(SpotState.ACTIVE);
         subscriptionRepository.delete(sub);
     }
 
-<<<<<<< HEAD
-}
-=======
     private void validateParkSubscriptions(Park park) {
         if(park.getSubscriptionValue() == null){
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Este parque não disponibiliza subscrição mensal");
@@ -249,4 +212,3 @@ public class SubscriptionService {
     }
 
 }
->>>>>>> origin/develop

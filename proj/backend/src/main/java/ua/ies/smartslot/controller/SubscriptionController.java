@@ -15,10 +15,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.media.ArraySchema;
 import io.swagger.v3.oas.annotations.tags.Tag;
-<<<<<<< HEAD
-=======
 import ua.ies.smartslot.dto.SpotResponseDTO;
->>>>>>> origin/develop
 import ua.ies.smartslot.dto.SubscriptionResponseDTO;
 import ua.ies.smartslot.enums.Role;
 import ua.ies.smartslot.security.CustomUserDetails;
@@ -44,11 +41,7 @@ public class SubscriptionController {
         ),
         @ApiResponse(responseCode = "400", description = "Id do lugar inválido"),
         @ApiResponse(responseCode = "401", description = "Sem autenticação"),
-<<<<<<< HEAD
-        @ApiResponse(responseCode = "403", description = "Utilizador sem premissão"),
-=======
         @ApiResponse(responseCode = "403", description = "Utilizador sem permissão"),
->>>>>>> origin/develop
         @ApiResponse(responseCode = "404", description = "Lugar não encontrado"),
         @ApiResponse(responseCode = "500", description = "Erro interno no processamento")
     })
@@ -56,8 +49,6 @@ public class SubscriptionController {
         return ResponseEntity.ok(subscriptionService.subscribe(principal.getId(), spotId));
     }
 
-<<<<<<< HEAD
-=======
     @PostMapping("/client/subscribe/park/{parkId}")
     @Operation(
         summary = "Criar subscrição num parque",
@@ -98,7 +89,6 @@ public class SubscriptionController {
         return ResponseEntity.ok(subscriptionService.getAvailableSpotsForSubscription(parkId));
     }
 
->>>>>>> origin/develop
     @GetMapping("/client/subscription")
     @Operation(
         summary = "Consultar as subscrições de um cliente",
@@ -128,19 +118,13 @@ public class SubscriptionController {
             content = @Content(mediaType = "application/json", array = @ArraySchema(schema = @Schema(implementation = SubscriptionResponseDTO.class)))
         ),
         @ApiResponse(responseCode = "401", description = "Sem autenticação"),
-<<<<<<< HEAD
-        @ApiResponse(responseCode = "403", description = "Utilizador sem premissão"),
-=======
         @ApiResponse(responseCode = "403", description = "Utilizador sem permissão"),
->>>>>>> origin/develop
         @ApiResponse(responseCode = "500", description = "Erro interno no processamento")
     })
     public ResponseEntity<List<SubscriptionResponseDTO>> getParkSubscription(@AuthenticationPrincipal CustomUserDetails principal) {
         return ResponseEntity.ok(subscriptionService.getParkSubscription(principal.getParkId()));
     }
 
-<<<<<<< HEAD
-=======
     @DeleteMapping("/gestor/park/subscriptions")
     @Operation(
         summary = "Cancelar subscrições do parque",
@@ -158,7 +142,6 @@ public class SubscriptionController {
         return ResponseEntity.noContent().build();
     }
 
->>>>>>> origin/develop
     @DeleteMapping("/user/remove/subscription/{subId}")
     @Operation(
         summary = "Cancelar subscrição",
@@ -167,11 +150,7 @@ public class SubscriptionController {
     @ApiResponses(value = {
         @ApiResponse(responseCode = "204", description = "Subscrição cancelada com sucesso"),
         @ApiResponse(responseCode = "401", description = "Sem autenticação"),
-<<<<<<< HEAD
-        @ApiResponse(responseCode = "403", description = "Utilizador sem premissão"),
-=======
         @ApiResponse(responseCode = "403", description = "Utilizador sem permissão"),
->>>>>>> origin/develop
         @ApiResponse(responseCode = "404", description = "Nenhuma subscrição encontrada"),
         @ApiResponse(responseCode = "500", description = "Erro interno no processamento")
     })
@@ -179,16 +158,8 @@ public class SubscriptionController {
         if(principal.getRole() == Role.CLIENT){
             subscriptionService.deleteClientSubscription(principal.getId(), subId);
         }else{
-<<<<<<< HEAD
-            subscriptionService.deleteClientSubscription(principal.getParkId(), subId);
-        }
-        return ResponseEntity.noContent().build();
-    }
-}
-=======
             subscriptionService.deleteManagerSubscription(principal.getParkId(), subId);
         }
         return ResponseEntity.noContent().build();
     }
 }
->>>>>>> origin/develop
