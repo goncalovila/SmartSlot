@@ -19,13 +19,10 @@ public class AlertDTO {
     private boolean resolved;
 
     private Long spotId;
-<<<<<<< HEAD
-=======
 
     private String spotName;
 
     private String sectionName;
 
     private String floorName;
->>>>>>> origin/develop
 }

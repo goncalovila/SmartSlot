@@ -4,15 +4,10 @@ import lombok.RequiredArgsConstructor;
 
 import java.util.ArrayList;
 import java.util.List;
-<<<<<<< HEAD
-
-import org.springframework.http.HttpStatus;
-=======
 import java.util.Locale;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
->>>>>>> origin/develop
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
@@ -26,11 +21,6 @@ import ua.ies.smartslot.repository.*;
 @RequiredArgsConstructor
 public class AbuseDetectionService {
 
-<<<<<<< HEAD
-    private final ParkRepository parkRepository;
-    private final AlertRepository alertRepository;
-    private final SpotRepository spotRepository;
-=======
     private static final String MANAGER_ALERT_TOPIC_PREFIX = "/topic/alerts/manager/";
 
     private final ParkRepository parkRepository;
@@ -39,7 +29,6 @@ public class AbuseDetectionService {
     private final SubscriptionRepository subscriptionRepository;
     private final VehicleRepository vehicleRepository;
     private final SimpMessagingTemplate simpMessagingTemplate;
->>>>>>> origin/develop
 
     @Transactional
     public AlertDTO resolveAlert(Long parkId, Long alertId) {
@@ -50,15 +39,6 @@ public class AbuseDetectionService {
         alert.setResolved(true);
         alertRepository.save(alert);
 
-<<<<<<< HEAD
-        return new AlertDTO(alertId, alert.getAlertTime(), alert.getAbusiveLicensePlate(), alert.isResolved(), alert.getSpot().getId());
-    }
-
-    // método a ser usado pelo message broker consumer para criar um Alert em casos de estacionamentos abusivos
-    public AlertDTO createAlert(String abusiveLicensePlate, Long spotId){
-        ParkingSpot spot= spotRepository.findById(spotId)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Lugar não encontrado"));
-=======
         AlertDTO alertDTO = toAlertDTO(alert);
         publishAlert(alertDTO, alert.getSpot());
 
@@ -71,17 +51,10 @@ public class AbuseDetectionService {
         ParkingSpot spot= spotRepository.findById(spotId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Lugar não encontrado"));
         String formattedPlate = formatLicensePlate(abusiveLicensePlate);
->>>>>>> origin/develop
 
         if(spot.getState() != SpotState.BOOKED){
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Lugar não reservado");
         }
-<<<<<<< HEAD
-
-        Alert alert= new Alert(abusiveLicensePlate, spot);
-
-        return new AlertDTO(alert.getId(), alert.getAlertTime(), abusiveLicensePlate, alert.isResolved(), alert.getSpot().getId());
-=======
         if(formattedPlate == null){
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Matrícula inválida");
         }
@@ -122,7 +95,6 @@ public class AbuseDetectionService {
         publishAlert(alertDTO, spot);
 
         return alertDTO;
->>>>>>> origin/develop
     }
 
     public List<AlertDTO> getParkAlerts(Long parkId){
@@ -133,11 +105,7 @@ public class AbuseDetectionService {
 
         List<AlertDTO> alertsDTO= new ArrayList<>();
         for(Alert alert: alerts){
-<<<<<<< HEAD
-            alertsDTO.add(new AlertDTO(alert.getId(), alert.getAlertTime(), alert.getAbusiveLicensePlate(), alert.isResolved(), alert.getSpot().getId()));
-=======
             alertsDTO.add(toAlertDTO(alert));
->>>>>>> origin/develop
         }
 
         return alertsDTO;
@@ -151,18 +119,11 @@ public class AbuseDetectionService {
 
         List<AlertDTO> alertsDTO= new ArrayList<>();
         for(Alert alert: alerts){
-<<<<<<< HEAD
-            alertsDTO.add(new AlertDTO(alert.getId(), alert.getAlertTime(), alert.getAbusiveLicensePlate(), alert.isResolved(), alert.getSpot().getId()));
-=======
             alertsDTO.add(toAlertDTO(alert));
->>>>>>> origin/develop
         }
 
         return alertsDTO;
     }
-<<<<<<< HEAD
-}
-=======
 
     private boolean isAuthorizedPlate(Subscription subscription, String licensePlate) {
         if (subscription.getUser() == null) {
@@ -215,4 +176,3 @@ public class AbuseDetectionService {
         );
     }
 }
->>>>>>> origin/develop

@@ -11,12 +11,6 @@ services:
       - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
-<<<<<<< HEAD
-  backend:
-    build: ./backend
-    depends_on:
-      - db
-=======
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U admin -d smartslotDB"]
       interval: 10s
@@ -46,16 +40,12 @@ services:
         condition: service_healthy
       db:
         condition: service_healthy
->>>>>>> origin/develop
     ports:
       - "8080:8080"
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/smartslotDB
       SPRING_DATASOURCE_USERNAME: admin
       SPRING_DATASOURCE_PASSWORD: parkMadeSimple
-<<<<<<< HEAD
-      
-=======
       FRONTEND_URL: http://localhost
       SPRING_RABBITMQ_HOST: rabbitmq
       SPRING_RABBITMQ_PORT: 5672
@@ -87,6 +77,5 @@ services:
     ports:
       - "80:80"
 
->>>>>>> origin/develop
 volumes:
   postgres_data:

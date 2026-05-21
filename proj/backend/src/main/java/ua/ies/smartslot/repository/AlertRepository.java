@@ -13,10 +13,6 @@ public interface AlertRepository extends JpaRepository<Alert, Long> {
     List<Alert> findBySpotSectionFloorParkId(Long parkId);
 
     Alert findByIdAndSpotSectionFloorParkId(Long id, Long parkId);
-<<<<<<< HEAD
-}
-=======
 
     Alert findFirstBySpotIdAndResolvedFalseOrderByAlertTimeDesc(Long spotId);
 }
->>>>>>> origin/develop

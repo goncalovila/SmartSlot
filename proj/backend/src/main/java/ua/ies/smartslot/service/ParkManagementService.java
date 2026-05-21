@@ -8,12 +8,9 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import ua.ies.smartslot.dto.*;
-<<<<<<< HEAD
-=======
 import ua.ies.smartslot.enums.Role;
 import ua.ies.smartslot.enums.SpotState;
 import ua.ies.smartslot.enums.Visibility;
->>>>>>> origin/develop
 import ua.ies.smartslot.exception.ResourceNotFoundException;
 import ua.ies.smartslot.model.Floor;
 import ua.ies.smartslot.model.Park;
@@ -49,10 +46,7 @@ public class ParkManagementService {
                 .openTime(parkDTO.getOpenTime())
                 .closureTime(parkDTO.getClosureTime())
                 .subscriptionValue(parkDTO.getSubscriptionValue())
-<<<<<<< HEAD
-=======
                 .visibility(parkDTO.getVisibility())
->>>>>>> origin/develop
                 .manager(manager)
                 .build();
 
@@ -69,11 +63,8 @@ public class ParkManagementService {
     }
 
     private static Floor buildFloor(CreateFloorDTO floorDTO, Park park) {
-<<<<<<< HEAD
-=======
         validateFloorDTO(floorDTO);
 
->>>>>>> origin/develop
         Floor floor = new Floor(floorDTO.getName(), park);
 
         for (CreateSectionDTO sectionDTO : floorDTO.getSections()) {
@@ -84,11 +75,8 @@ public class ParkManagementService {
     }
 
     private static Section buildSection(CreateSectionDTO sectionDTO, Floor floor) {
-<<<<<<< HEAD
-=======
         validateSectionDTO(sectionDTO);
 
->>>>>>> origin/develop
         Section section = new Section(sectionDTO.getName(), floor);
 
         for (CreateParkingSpotDTO spotDTO : sectionDTO.getSpots()) {
@@ -99,8 +87,6 @@ public class ParkManagementService {
         return section;
     }
 
-<<<<<<< HEAD
-=======
     private static void validateFloorDTO(CreateFloorDTO floorDTO) {
         if (floorDTO == null || floorDTO.getName() == null || floorDTO.getName().isBlank()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "O nome do piso é obrigatório");
@@ -121,7 +107,6 @@ public class ParkManagementService {
         }
     }
 
->>>>>>> origin/develop
     public Park getParkByManagerId(Long managerId) {
         return parkRepository.findByManagerId(managerId);
     }
@@ -142,14 +127,6 @@ public class ParkManagementService {
 
     // returns details of all spots in that floor
     private List<SpotDetailsDTO> getParkFloorSpotsDetails(Long floorId) {
-<<<<<<< HEAD
-        return spotRepository.findBySection_FloorId(floorId)
-                .stream()
-                .map(spot -> new SpotDetailsDTO(
-                        spot.getName(),
-                        spot.getLicensePlate(),
-                        spot.isOccupied(),
-=======
         return spotRepository.findSpotsByFloorIdOrdered(floorId)
                 .stream()
                 .map(spot -> new SpotDetailsDTO(
@@ -158,7 +135,6 @@ public class ParkManagementService {
                         spot.getLicensePlate(),
                         spot.isOccupied(),
                         spot.isBookable(),
->>>>>>> origin/develop
                         spot.getState(),
                         spot.getType()))
                 .toList();
@@ -185,15 +161,6 @@ public class ParkManagementService {
     @Transactional
     public ParkResponseDTO updatePark(Long id, UpdateParkDTO dto) {
         Park park = parkRepository.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Parque não encontrado"));
-<<<<<<< HEAD
-        park.setName(dto.getName());
-        park.setAddress(dto.getAddress());
-        park.setOpenTime(dto.getOpenTime());
-        park.setClosureTime(dto.getClosureTime());
-        park.setSubscriptionValue(dto.getSubscriptionValue());
-        parkRepository.save(park);
-        return new ParkResponseDTO(park.getId(), park.getName(), park.getAddress(), park.getOpenTime(), park.getClosureTime(), park.getManager().getEmail(), park.getSubscriptionValue());
-=======
         
         if (dto.getName() != null) {
             park.setName(dto.getName());
@@ -221,7 +188,6 @@ public class ParkManagementService {
 
     parkRepository.save(park);
         return new ParkResponseDTO(park.getId(), park.getName(), park.getAddress(), park.getOpenTime(), park.getClosureTime(), park.getManager().getEmail(), park.getSubscriptionValue(), park.getVisibility());
->>>>>>> origin/develop
     }
 
     @Transactional
@@ -272,11 +238,7 @@ public class ParkManagementService {
             floorsDTO.add(new FloorFullInfoDTO(floor.getId(), floor.getName(), numSpotsFloor, sectionsDTO));
         }
 
-<<<<<<< HEAD
-        return new ParkFullInfoDTO(park.getId(), park.getName(), park.getAddress(), park.getOpenTime(), park.getClosureTime(), park.getSubscriptionValue(), floorsDTO);
-=======
         return new ParkFullInfoDTO(park.getId(), park.getName(), park.getAddress(), park.getOpenTime(), park.getClosureTime(), park.getSubscriptionValue(), park.getVisibility(), floorsDTO);
->>>>>>> origin/develop
     }
 
     //Gestão de Pisos
@@ -346,12 +308,9 @@ public class ParkManagementService {
         if(section == null){
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Secção não encontrado");
         }
-<<<<<<< HEAD
-=======
         if(dto == null || dto.isEmpty()){
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Deve adicionar pelo menos um lugar");
         }
->>>>>>> origin/develop
         List<SpotResponseDTO> spotsCreated= new ArrayList<>();
         for(CreateParkingSpotDTO spotDTO: dto){
             ParkingSpot spot = new ParkingSpot(spotDTO.getName(), spotDTO.getType(), section, spotDTO.isBookable());
@@ -370,8 +329,6 @@ public class ParkManagementService {
         spotRepository.deleteById(id);
     }
 
-<<<<<<< HEAD
-=======
     public VisibilityResponseDTO updateVisibility(Long parkId, VisibilityRequestDTO request){
         Park park = parkRepository.findById(parkId).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Parque não encontrado"));
 
@@ -465,7 +422,6 @@ public class ParkManagementService {
                 }).filter(dto -> dto.getActiveCount() > 0).toList();
     }
 
->>>>>>> origin/develop
     // Conversores para DTOs
 
     private ParkResponseDTO convertToResponseDto(Park park) {
@@ -475,12 +431,8 @@ public class ParkManagementService {
                                 park.getOpenTime(), 
                                 park.getClosureTime(), 
                                 park.getManager().getEmail(), 
-<<<<<<< HEAD
-                                park.getSubscriptionValue());   
-=======
                                 park.getSubscriptionValue(),
                                 park.getVisibility());   
->>>>>>> origin/develop
     }
 
     private FloorResponseDTO convertFloorToDto(Floor f) {

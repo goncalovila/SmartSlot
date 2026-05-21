@@ -38,8 +38,4 @@ public class OccupancyEvent {
         this.occupied = occupied;
         this.licensePlate = licensePlate;
     }
-<<<<<<< HEAD
-=======
-
->>>>>>> origin/develop
 }

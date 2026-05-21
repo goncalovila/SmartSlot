@@ -13,9 +13,5 @@ public class SubscriptionResponseDTO {
     private Long id;
     private LocalDate startDate;
     private SpotResponseDTO spot;
-<<<<<<< HEAD
-}
-=======
     private String parkName;
 }
->>>>>>> origin/develop

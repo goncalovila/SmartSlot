@@ -2,10 +2,7 @@ package ua.ies.smartslot.dto;
 
 import lombok.Getter;
 import lombok.Setter;
-<<<<<<< HEAD
-=======
 import ua.ies.smartslot.enums.Visibility;
->>>>>>> origin/develop
 
 import java.time.LocalTime;
 import java.util.List;
@@ -23,11 +20,8 @@ public class CreateParkDTO {
 
     private Double subscriptionValue;
 
-<<<<<<< HEAD
-=======
     private Visibility visibility;
 
->>>>>>> origin/develop
     private List<CreateFloorDTO> floors;
 
 }
