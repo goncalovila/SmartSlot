@@ -12,6 +12,7 @@ export interface SpotTypeStats {
     occupied: number;
     available: boolean;
     availableCount: number;
+    inactiveCount: number;
 }
 
 export interface OccupancyDashboardDTO {

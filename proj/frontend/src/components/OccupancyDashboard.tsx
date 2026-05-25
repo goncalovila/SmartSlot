@@ -37,12 +37,13 @@ const SPOT_TYPES = [
     },
 ] as const;
 
-function SpotCard({ stats, label, color, bgColor, icon }: {
+function SpotCard({ stats, label, color, bgColor, icon, showInactive = false }: {
     stats: SpotTypeStats;
     label: string;
     color: string;
     bgColor: string;
     icon: React.ReactNode;
+    showInactive?: boolean;
 }) {
     const availabilityPct = stats.activeCount > 0
         ? Math.round((stats.availableCount / stats.activeCount) * 100)
@@ -80,11 +81,34 @@ function SpotCard({ stats, label, color, bgColor, icon }: {
                     style={{ width: `${availabilityPct}%`, backgroundColor: color }}
                 />
             </div>
+
+            {/* Inactive count — only shown on manager's detailed view */}
+            {showInactive && stats.inactiveCount > 0 && (
+                <span className="text-xs text-gray-400">
+                    {stats.inactiveCount} inativo{stats.inactiveCount !== 1 ? "s" : ""}
+                </span>
+            )}
         </div>
     );
 }
 
 export default function OccupancyDashboard({ data }: OccupancyDashboardProps) {
+    const isManagerView = data.booked != null;
+
+    // Clients don't see cards for types that have no active spots (park has none, or all inactive)
+    const visibleTypes = isManagerView
+        ? SPOT_TYPES
+        : SPOT_TYPES.filter((type) => data[type.key].activeCount > 0);
+
+    const totalCards = visibleTypes.length + (isManagerView ? 1 : 0);
+    const gridColsClass: Record<number, string> = {
+        1: "xl:grid-cols-1",
+        2: "xl:grid-cols-2",
+        3: "xl:grid-cols-3",
+        4: "xl:grid-cols-4",
+        5: "xl:grid-cols-5",
+    };
+
     const isOverallAvailable =
         data.standard.available ||
         data.electric.available ||
@@ -120,8 +144,11 @@ export default function OccupancyDashboard({ data }: OccupancyDashboardProps) {
             </div>
 
             {/* ── Spot type cards ── */}
-            <div className={`grid grid-cols-1 sm:grid-cols-2 ${data.booked ? 'xl:grid-cols-5' : 'xl:grid-cols-4'} gap-4`}>
-                {SPOT_TYPES.map((type) => (
+            {!isManagerView && visibleTypes.length === 0 ? (
+                <p className="text-sm text-text-muted">Sem lugares disponíveis de momento.</p>
+            ) : (
+            <div className={`grid grid-cols-1 sm:grid-cols-2 ${gridColsClass[Math.min(totalCards, 5)] ?? "xl:grid-cols-4"} gap-4`}>
+                {visibleTypes.map((type) => (
                     <SpotCard
                         key={type.key}
                         stats={data[type.key]}
@@ -129,6 +156,7 @@ export default function OccupancyDashboard({ data }: OccupancyDashboardProps) {
                         color={type.color}
                         bgColor={type.bgColor}
                         icon={type.icon}
+                        showInactive={isManagerView}
                     />
                 ))}
 
@@ -143,6 +171,7 @@ export default function OccupancyDashboard({ data }: OccupancyDashboardProps) {
                     />
                 )}
             </div>
+            )}
         </div>
     );
 }
