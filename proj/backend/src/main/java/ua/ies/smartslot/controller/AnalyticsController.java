@@ -17,6 +17,7 @@ import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import ua.ies.smartslot.dto.CurrentOccupancyDTO;
 import ua.ies.smartslot.dto.DetailDashboardSummaryDTO;
@@ -90,6 +91,7 @@ public class AnalyticsController {
             content = @Content
         )
     })
+    @SecurityRequirement(name = "bearerAuth")
     public ResponseEntity<SendOccupancyHistoryDTO> getOccupancyHistory(
         @AuthenticationPrincipal CustomUserDetails principal,
         @RequestParam(required = false) SpotType type,
@@ -169,6 +171,7 @@ public class AnalyticsController {
             content = @Content
         )
     })
+    @SecurityRequirement(name = "bearerAuth")
     public ResponseEntity<DetailDashboardSummaryDTO> getDetailedDashboardSummary(@AuthenticationPrincipal CustomUserDetails principal) {
         return ResponseEntity.ok(analyticsService.getDetailedDashboardSummary(principal.getParkId()));
     }
@@ -206,6 +209,7 @@ public class AnalyticsController {
             content = @Content
         )
     })  
+    @SecurityRequirement(name = "bearerAuth")
     public ResponseEntity<SendPeakTimesDTO> getPeakTimes(@AuthenticationPrincipal CustomUserDetails principal) {
         return ResponseEntity.ok(analyticsService.getPeakTimes(principal.getParkId()));
     }
@@ -243,6 +247,7 @@ public class AnalyticsController {
             content = @Content
         )
     })
+    @SecurityRequirement(name = "bearerAuth")
     public ResponseEntity<SendMaxOccupancyDTO> getMaxOccupancy(@AuthenticationPrincipal CustomUserDetails principal) {
         return ResponseEntity.ok(analyticsService.getMaxOccupancy(principal.getParkId()));
     }
@@ -289,6 +294,7 @@ public class AnalyticsController {
             content = @Content
         )
     })
+    @SecurityRequirement(name = "bearerAuth")
     public ResponseEntity<SendMaxOccupancyRecordsDTO> getMaxOccupancyRecords(@AuthenticationPrincipal CustomUserDetails principal, @RequestParam(required = false) SpotType type) {
         try{
             return ResponseEntity.ok(analyticsService.getMaxOccupancyRecords(principal.getParkId(), type));

@@ -46,7 +46,7 @@ public class UserService {
 
     private User createAndSaveUser(CreateUserDTO userDTO, Role role) {
         if(userRepository.existsByEmail(userDTO.getEmail())){
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Email já usado");
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Já existe uma conta associada a este email.");
         }
         String hashedPassword = passwordEncoder.encode(userDTO.getPassword());
 
@@ -87,6 +87,14 @@ public class UserService {
         }
 
         if (dto.getEmail() != null) {
+            boolean emailAlreadyUsed = userRepository.existsByEmail(dto.getEmail());
+
+            if (emailAlreadyUsed) {
+                throw new ResponseStatusException(
+                        HttpStatus.CONFLICT,
+                        "Já existe uma conta associada a este email."
+                );
+            }
             user.setEmail(dto.getEmail());
         }
         userRepository.save(user);

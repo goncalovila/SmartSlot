@@ -5,6 +5,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
+
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import ua.ies.smartslot.enums.SpotState;
 import ua.ies.smartslot.enums.SpotType;
 import ua.ies.smartslot.security.CustomUserDetails;
@@ -13,6 +15,7 @@ import ua.ies.smartslot.service.SpotManagementService;
 @AllArgsConstructor
 @RestController
 @RequestMapping("/gestor")
+@SecurityRequirement(name = "bearerAuth")
 public class SpotController {
     private final SpotManagementService spotManagementService;
 

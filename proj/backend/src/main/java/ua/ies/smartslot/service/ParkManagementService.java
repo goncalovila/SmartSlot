@@ -68,6 +68,49 @@ public class ParkManagementService {
         parkRepository.save(park);
     }
 
+    private static void validateParkStructure(CreateParkDTO parkDTO) {
+        if (parkDTO.getFloors() == null || parkDTO.getFloors().isEmpty()) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "O parque deve ter pelo menos um piso"
+            );
+        }
+
+        Set<String> floorNames = new HashSet<>();
+
+        for (CreateFloorDTO floorDTO : parkDTO.getFloors()) {
+            validateFloorDTO(floorDTO);
+
+            String floorName = normalizeName(floorDTO.getName());
+
+            if (!floorNames.add(floorName)) {
+                throw new ResponseStatusException(
+                        HttpStatus.BAD_REQUEST,
+                        "Não é possível criar pisos com o mesmo nome"
+                );
+            }
+
+            Set<String> sectionNames = new HashSet<>();
+
+            for (CreateSectionDTO sectionDTO : floorDTO.getSections()) {
+                validateSectionDTO(sectionDTO);
+
+                String sectionName = normalizeName(sectionDTO.getName());
+
+                if (!sectionNames.add(sectionName)) {
+                    throw new ResponseStatusException(
+                            HttpStatus.BAD_REQUEST,
+                            "Não é possível criar secções com o mesmo nome no mesmo piso"
+                    );
+                }
+            }
+        }
+    }
+
+    private static String normalizeName(String name) {
+        return name.trim().toLowerCase();
+    }
+
     private static Floor buildFloor(CreateFloorDTO floorDTO, Park park) {
         validateFloorDTO(floorDTO);
 

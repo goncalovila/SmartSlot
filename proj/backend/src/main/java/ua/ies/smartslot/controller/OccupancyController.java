@@ -5,6 +5,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
+
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import ua.ies.smartslot.dto.FloorSelectDTO;
 import ua.ies.smartslot.dto.OccupancyDashboardDTO;
 import ua.ies.smartslot.dto.OccupancySummaryDTO;
@@ -34,6 +36,7 @@ public class OccupancyController {
     }
 
     @GetMapping("/gestor/dashboard")
+    @SecurityRequirement(name = "bearerAuth")
     public ResponseEntity<OccupancyDashboardDTO> getParkDetailedDashboardByGestorId(
             @AuthenticationPrincipal CustomUserDetails principal) {
 
@@ -43,6 +46,7 @@ public class OccupancyController {
     }
 
     @GetMapping("/gestor/floors")
+    @SecurityRequirement(name = "bearerAuth")
     public ResponseEntity<List<FloorSelectDTO>> getParkFloors(
             @AuthenticationPrincipal CustomUserDetails principal) {
 
@@ -52,6 +56,7 @@ public class OccupancyController {
     }
 
     @GetMapping("/gestor/floor/{floorId}")
+    @SecurityRequirement(name = "bearerAuth")
     public ResponseEntity<List<SpotDetailsDTO>> getParkFloorDetails(
             @AuthenticationPrincipal CustomUserDetails principal,
             @PathVariable Long floorId) {

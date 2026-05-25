@@ -51,6 +51,8 @@ services:
       SPRING_RABBITMQ_PORT: 5672
       SPRING_RABBITMQ_USERNAME: admin
       SPRING_RABBITMQ_PASSWORD: parkMadeSimple
+      JWT_SECRET: "1q2w3e4r5t6y7u8i9o0p0ç9l8k7j6h5g4f3d2s1a"
+      JWT_EXPIRATION: "86400000"
     healthcheck:
       test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/localhost/8080'"]
       interval: 10s

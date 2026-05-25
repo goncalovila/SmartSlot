@@ -8,6 +8,13 @@ type FloorsConfigProps = {
   onChange: (floors: ParkingFloor[]) => void;
 };
 
+function createEmptyFloor(): ParkingFloor {
+  return {
+    name: "",
+    sections: [],
+  };
+}
+
 export default function FloorsConfig({
   numberOfFloors,
   subscriptionValue,
@@ -17,20 +24,9 @@ export default function FloorsConfig({
 
   useEffect(() => {
     setFloors((previousFloors) =>
-      Array.from({ length: numberOfFloors }, (_, index) => {
-        const floorNumber = index + 1;
-
-        const existingFloor = previousFloors.find(
-          (floor) => floor.floorNumber === floorNumber
-        );
-
-        return (
-          existingFloor ?? {
-            floorNumber,
-            sections: [],
-          }
-        );
-      })
+      Array.from({ length: numberOfFloors }, (_, index) =>
+        previousFloors[index] ?? createEmptyFloor()
+      )
     );
   }, [numberOfFloors]);
 
@@ -38,12 +34,13 @@ export default function FloorsConfig({
     onChange(floors);
   }, [floors, onChange]);
 
-  const updateFloor = (updatedFloor: ParkingFloor) => {
+  const updateFloor = (
+    floorIndex: number,
+    updatedFloor: ParkingFloor
+  ) => {
     setFloors((currentFloors) =>
-      currentFloors.map((floor) =>
-        floor.floorNumber === updatedFloor.floorNumber
-          ? updatedFloor
-          : floor
+      currentFloors.map((floor, index) =>
+        index === floorIndex ? updatedFloor : floor
       )
     );
   };
@@ -59,12 +56,12 @@ export default function FloorsConfig({
       </h2>
 
       <div className="space-y-6">
-        {floors.map((floor) => (
+        {floors.map((floor, index) => (
           <FloorConfig
-            key={floor.floorNumber}
+            key={index}
             floor={floor}
             subscriptionValue={subscriptionValue}
-            onChange={updateFloor}
+            onChange={(updatedFloor) => updateFloor(index, updatedFloor)}
           />
         ))}
       </div>

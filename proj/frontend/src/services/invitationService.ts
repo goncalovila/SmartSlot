@@ -84,12 +84,7 @@ export async function createInvite(
 
 export async function getInvites(): Promise<SendInviteDTO[]> {
   try {
-    const response = await api.get<SendInviteDTO[]>(
-      "/admin/invite",
-      {
-        withCredentials: true,
-      }
-    );
+    const response = await api.get<SendInviteDTO[]>("/admin/invite");
 
     return response.data;
   } catch (error) {
@@ -105,13 +100,7 @@ export async function cancelInvite(
   id: number,
 ): Promise<void> {
   try {
-    await api.patch(
-      `/admin/invite/${id}/cancel`,
-      {},
-      {
-        withCredentials: true,
-      }
-    );
+    await api.patch(`/admin/invite/${id}/cancel`);
   } catch (error) {
     handleApiError(
       error,
@@ -125,12 +114,7 @@ export async function validateInviteToken(
   token: string
 ): Promise<ValidateTokenDTO> {
   try {
-    const response = await api.get<ValidateTokenDTO>(
-      `/invite/token/${token}/validate`,
-      {
-        withCredentials: true,
-      }
-    );
+    const response = await api.get<ValidateTokenDTO>(`/invite/token/${token}/validate`);
 
     return response.data;
   } catch (error) {
@@ -149,11 +133,7 @@ export async function acceptInvite(
   try {
     const response = await api.post<string>(
       `/invite/token/${token}/accept`,
-      acceptInviteData,
-      {
-        withCredentials: true,
-      }
-    );
+      acceptInviteData);
 
     return response.data;
   } catch (error) {

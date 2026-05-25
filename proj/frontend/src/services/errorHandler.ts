@@ -15,16 +15,20 @@ export function handleApiError(
         throw new Error(message || "Pedido inválido.");
 
       case 401:
-        throw new Error("Utilizador não autenticado.");
+        localStorage.removeItem("token");
+        throw new Error(message || "Sessão expirada. Faça login novamente.");
 
       case 403:
-        throw new Error("Sem permissões para aceder a este recurso.");
+        throw new Error(message || "Sem permissões para aceder a este recurso.");
 
       case 404:
-        throw new Error("Parque não encontrado.");
+        throw new Error(message || "Recurso não encontrado.");
+
+      case 409:
+        throw new Error(message || "Conflito entre recursos")
 
       case 500:
-        throw new Error("Erro interno do servidor.");
+        throw new Error(message || "Erro interno do servidor.");
 
       default:
         throw new Error(message || defaultMessage);

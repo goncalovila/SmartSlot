@@ -4,9 +4,7 @@ import type { AlertDTO } from "../types/alert.ts";
 
 export async function getManagerAlerts(): Promise<AlertDTO[]> {
   try {
-    const response = await api.get<AlertDTO[]>("/gestor/parks/alerts", {
-      withCredentials: true,
-    });
+    const response = await api.get<AlertDTO[]>("/gestor/parks/alerts");
 
     return response.data;
   } catch (error) {
@@ -16,9 +14,7 @@ export async function getManagerAlerts(): Promise<AlertDTO[]> {
 
 export async function getManagerActiveAlerts(): Promise<AlertDTO[]> {
   try {
-    const response = await api.get<AlertDTO[]>("/gestor/parks/alerts/active", {
-      withCredentials: true,
-    });
+    const response = await api.get<AlertDTO[]>("/gestor/parks/alerts/active");
 
     return response.data;
   } catch (error) {
@@ -28,11 +24,7 @@ export async function getManagerActiveAlerts(): Promise<AlertDTO[]> {
 
 export async function resolveManagerAlert(alertId: number): Promise<AlertDTO> {
   try {
-    const response = await api.patch<AlertDTO>(
-      `/gestor/alerts/${alertId}/resolve`,
-      {},
-      { withCredentials: true }
-    );
+    const response = await api.patch<AlertDTO>(`/gestor/alerts/${alertId}/resolve`);
 
     return response.data;
   } catch (error) {

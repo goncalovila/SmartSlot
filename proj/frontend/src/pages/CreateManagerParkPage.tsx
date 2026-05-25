@@ -86,7 +86,7 @@ export default function CreateManagerParkingPage() {
         visibility: data.parking.visibility,
 
         floors: data.parking.floors.map((floor) => ({
-          name: `Piso ${floor.floorNumber}`,
+          name: `Piso ${floor.name}`,
 
           sections: floor.sections.map((section) => ({
             name: section.name,

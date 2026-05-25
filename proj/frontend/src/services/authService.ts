@@ -1,5 +1,6 @@
 import api from "./api.ts";
 import { handleApiError } from "./errorHandler.ts";
+import { isValidJwt } from "../services/api.ts";
 
 export type Role =
   | "CLIENT"
@@ -28,17 +29,27 @@ export type LoginResponseDTO = {
   id: number;
   email: string;
   role: Role;
+  token: string;
 };
 
 
 export async function checkAuth() {
   try {
-    const response = await api.get("/auth/me", {
-        withCredentials: true,
-    });
+    const token = localStorage.getItem("token");
+
+    if (isValidJwt(token)) {
+      const response = await api.get("/auth/me");
+      // guardar utilizador, atualizar estado, etc.
 
     return response.data;
+    } else {
+      localStorage.removeItem("token");
+      // não chamas /auth/me
+      return null;
+    }
+
   } catch (error) {
+    localStorage.removeItem("token");
     handleApiError(error, "Erro ao verificar autenticação do utilizador.");
   }
 }
@@ -50,11 +61,7 @@ export async function registerUser(
   try {
     const response = await api.post(
       "/auth/register",
-      userData,
-      {
-        withCredentials: true,
-      }
-    );
+      userData);
 
     return response.data;
   } catch (error) {
@@ -72,13 +79,14 @@ export async function loginUser(
   try {
     const response = await api.post(
       "/auth/login",
-      credentials,
-      {
-        withCredentials: true,
-      }
+      credentials
     );
 
-    return response.data;
+    const data: LoginResponseDTO = response.data;
+
+    localStorage.setItem("token", data.token);
+
+    return data;
   } catch (error) {
     handleApiError(
       error,
@@ -87,20 +95,6 @@ export async function loginUser(
   }
 }
 
-
 export async function logoutUser(): Promise<void> {
-  try {
-    await api.post(
-      "/auth/logout",
-      {},
-      {
-        withCredentials: true,
-      }
-    );
-  } catch (error) {
-    handleApiError(
-      error,
-      "Erro ao terminar sessão."
-    );
-  }
+  localStorage.removeItem("token");
 }

@@ -16,6 +16,11 @@ import {
 import ChangePasswordModal from "./ChangePasswordModal";
 import { logoutUser } from "../services/authService";
 
+type UserAccountFormData = {
+  name: string;
+  email: string;
+};
+
 type UserAccountInfoProps = {
   user: UserResponseDTO;
   setUser: React.Dispatch<React.SetStateAction<UserResponseDTO | null>>;
@@ -25,7 +30,8 @@ export default function UserAccountInfo({ user, setUser }: UserAccountInfoProps)
 
   const [editingField, setEditingField] = useState<"name" | "email" | null>(null);
   const [isPasswordModalOpen, setIsPasswordModalOpen] = useState(false);
-  const [formData, setFormData] = useState<UpdateUserDTO>({
+  const [error, setError] = useState<string | null>(null);
+  const [formData, setFormData] = useState<UserAccountFormData>({
     name: user.name,
     email: user.email,
   });
@@ -45,15 +51,32 @@ export default function UserAccountInfo({ user, setUser }: UserAccountInfoProps)
   async function handleSave() {
     if (!user) return;
 
-    const emailChanged = formData.email !== user.email;
+    const trimmedName = formData.name.trim();
+    const trimmedEmail = formData.email.trim();
+
+    const nameChanged = trimmedName !== user.name;
+    const emailChanged = trimmedEmail !== user.email;
+
+    if (!nameChanged && !emailChanged) {
+      setEditingField(null);
+      return;
+    }
+
+    const updateData: UpdateUserDTO = {};
+
+    if (nameChanged) {
+      updateData.name = trimmedName;
+    }
+
+    if (emailChanged) {
+      updateData.email = trimmedEmail;
+    }
 
     try {
       setSaving(true);
+      setError(null);
 
-      const updatedUser = await updateUserProfile({
-        name: formData.name,
-        email: formData.email,
-      });
+      const updatedUser = await updateUserProfile(updateData);
 
       if (emailChanged) {
         await logoutAndRedirect();
@@ -76,7 +99,12 @@ export default function UserAccountInfo({ user, setUser }: UserAccountInfoProps)
           },
         })
       );
-
+    } catch (error) {
+      if (error instanceof Error) {
+        setError(error.message);
+      } else {
+        setError("Não foi possível atualizar os dados da conta.");
+      }
     } finally {
       setSaving(false);
     }
@@ -109,6 +137,12 @@ export default function UserAccountInfo({ user, setUser }: UserAccountInfoProps)
           Informações da Conta
         </h2>
       </div>
+      
+      {error && (
+        <div className="mb-6 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-red-700">
+          {error}
+        </div>
+      )}
 
       <div className="grid grid-cols-1 gap-10 lg:grid-cols-2">
         <AccountField

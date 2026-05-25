@@ -30,8 +30,12 @@ export default function RegisterSection() {
       });
 
       navigate("/");
-    } catch {
-      setError("Não foi possível registar a conta");
+    } catch (error){
+      if (error instanceof Error) {
+        setError(error.message);
+      } else {
+        setError("Não foi possível registar a conta");
+      }
     }
   }
 

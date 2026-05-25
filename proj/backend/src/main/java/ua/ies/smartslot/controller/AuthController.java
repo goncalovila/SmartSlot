@@ -4,9 +4,6 @@ package ua.ies.smartslot.controller;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.BadCredentialsException;
-import org.springframework.security.core.context.SecurityContext;
-import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -22,15 +19,12 @@ import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
 import org.springframework.security.core.Authentication;
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
 import ua.ies.smartslot.dto.AuthConfirmationDTO;
 import ua.ies.smartslot.dto.CreateUserDTO;
 import ua.ies.smartslot.dto.CreateUserResponseDTO;
 import ua.ies.smartslot.dto.LoginRequestDTO;
 import ua.ies.smartslot.dto.LoginResponseDTO;
-import ua.ies.smartslot.security.CustomUserDetails;
 import ua.ies.smartslot.service.AuthService;
 
 @RestController
@@ -93,29 +87,17 @@ public class AuthController {
             content = @Content(mediaType = "text/plain")
         )
     })
-    public ResponseEntity<LoginResponseDTO> login(@RequestBody LoginRequestDTO request, HttpServletRequest httpRequest) {
+    public ResponseEntity<LoginResponseDTO> login(@RequestBody LoginRequestDTO request) {
         try {
-            Authentication authentication = authService.login(request.getEmail(), request.getPassword());
-
-            SecurityContext context = SecurityContextHolder.createEmptyContext();
-            context.setAuthentication(authentication);
-            SecurityContextHolder.setContext(context);
-
-            HttpSession session = httpRequest.getSession(true);
-            session.setAttribute(
-                    HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY,
-                    context
+            Authentication authentication = authService.login(
+                    request.getEmail(),
+                    request.getPassword()
             );
 
-            CustomUserDetails userDetails = (CustomUserDetails) authentication.getPrincipal();
-
-            LoginResponseDTO response = new LoginResponseDTO(
-                    userDetails.getId(),
-                    userDetails.getUsername(),
-                    userDetails.getRole()
-            );
+            LoginResponseDTO response = authService.buildLoginResponse(authentication);
 
             return ResponseEntity.ok(response);
+
         } catch (BadCredentialsException e) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
@@ -142,6 +124,7 @@ public class AuthController {
             content = @Content(mediaType = "application/json")
         )
     })
+    @SecurityRequirement(name = "bearerAuth")
     public ResponseEntity<AuthConfirmationDTO> me(Authentication authentication) {
         return ResponseEntity.ok(authService.buildAuthConfirmation(authentication));
     }

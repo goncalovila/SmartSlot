@@ -6,6 +6,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
+
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import ua.ies.smartslot.dto.*;
 import ua.ies.smartslot.security.CustomUserDetails;
 import ua.ies.smartslot.service.ParkManagementService;
@@ -14,6 +16,7 @@ import java.util.List;
 
 @AllArgsConstructor
 @RestController
+@SecurityRequirement(name = "bearerAuth")
 public class ParkController {
 
     private final ParkManagementService parkManagementService;

@@ -312,7 +312,7 @@ export default function ManagerParkConfigCard() {
       setError(null);
       setSuccess(null);
 
-      await updateManagerPark({
+      const updatedPark = await updateManagerPark({
         ...parkForm,
         openTime: parkForm.openTime
           ? toApiTime(parkForm.openTime)
@@ -322,6 +322,18 @@ export default function ManagerParkConfigCard() {
           ? toApiTime(parkForm.closureTime)
           : undefined,
       });
+
+      window.dispatchEvent(
+        new CustomEvent("authChanged", {
+          detail: {
+            park: {
+              id: updatedPark.id,
+              name: updatedPark.name,
+              visibility: updatedPark.visibility,
+            },
+          },
+        })
+      );
 
       setEditingPark(false);
       setSuccess("Informações do parque atualizadas.");
@@ -916,7 +928,13 @@ function FloorBlock({
   onAddSpots,
 }: FloorBlockProps) {
   const isEditingFloor = editingFloor?.id === floor.id;
+  const sectionNameAlreadyExists = floorHasSectionWithName(
+    floor,
+    sectionDraft.name
+  );
 
+  const canAddSection =
+    isValidSectionDraft(sectionDraft) && !sectionNameAlreadyExists;
   return (
     <article className="rounded-2xl border border-gray-200 p-5">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
@@ -981,7 +999,7 @@ function FloorBlock({
           <p className="font-bold text-emerald-800">Nova secção</p>
           <button
             type="button"
-            disabled={saving || !isValidSectionDraft(sectionDraft)}
+            disabled={saving || !canAddSection}
             onClick={onAddSection}
             className="flex items-center gap-2 rounded-xl border border-emerald-700 bg-white px-4 py-2 text-sm font-semibold text-emerald-700 hover:bg-emerald-50 disabled:opacity-50"
           >
@@ -996,6 +1014,11 @@ function FloorBlock({
           showSectionName
           onChange={(data) => onSetSectionDraft({ ...sectionDraft, ...data })}
         />
+        {sectionNameAlreadyExists && (
+          <p className="mt-2 text-sm font-semibold text-red-600">
+            Já existe uma secção com esse nome neste piso.
+          </p>
+        )}
       </div>
     </article>
   );

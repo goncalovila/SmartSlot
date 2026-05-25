@@ -10,6 +10,7 @@ import io.swagger.v3.oas.annotations.media.ExampleObject;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import ua.ies.smartslot.dto.AcceptInviteDTO;
@@ -68,6 +69,7 @@ public class InvitationController {
             content = @Content
         ),
     })
+    @SecurityRequirement(name = "bearerAuth")
     public ResponseEntity<String> postInvite(@Valid @RequestBody CreateInviteDTO createInviteDTO) {
         accessControlService.saveInvite(createInviteDTO);
         return ResponseEntity.status(201).body("Convite criado e enviado com sucesso");
@@ -103,6 +105,7 @@ public class InvitationController {
             content = @Content
         )
     })
+    @SecurityRequirement(name = "bearerAuth")
     public ResponseEntity<List<SendInviteDTO>> getInvites(){
         return ResponseEntity.ok(accessControlService.getInvites());
     }
@@ -141,6 +144,7 @@ public class InvitationController {
             content = @Content
         )
     })
+    @SecurityRequirement(name = "bearerAuth")
     public ResponseEntity<Void> cancelInvite(@PathVariable Long id){      
         accessControlService.cancelInvite(id);
         return ResponseEntity.noContent().build();

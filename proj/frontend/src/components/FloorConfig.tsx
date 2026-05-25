@@ -48,9 +48,32 @@ export default function FloorConfig({
 
   return (
     <div className="rounded-2xl border border-slate-200 bg-white p-6">
-      <h3 className="mb-5 text-xl font-bold text-slate-900">
-        Piso {floor.floorNumber}
-      </h3>
+    <div className="mb-5">
+      <label className="block">
+        <span className="mb-2 block text-xl font-bold text-slate-900">
+          Nome do piso
+        </span>
+
+        <div className="flex items-center gap-2">
+          <span className="text-lg font-semibold text-slate-600">
+            Piso
+          </span>
+
+          <input
+            type="text"
+            value={floor.name}
+            onChange={(event) =>
+              onChange({
+                ...floor,
+                name: event.target.value,
+              })
+            }
+            placeholder="Ex: 1, -1, 0"
+            className="h-12 w-full rounded-xl border border-slate-300 px-4 text-lg font-semibold outline-none focus:border-emerald-700"
+          />
+        </div>
+      </label>
+    </div>
 
       <div className="space-y-5">
         {floor.sections.map((section) => (
