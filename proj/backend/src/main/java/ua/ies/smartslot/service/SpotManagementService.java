@@ -41,6 +41,7 @@ public class SpotManagementService {
 
         if (state == SpotState.INACTIVE) {
             spot.setLicensePlate(null);
+            spot.setOccupied(false);
         }
         spot.setState(state);
         spotRepository.save(spot);
