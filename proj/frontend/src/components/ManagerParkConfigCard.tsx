@@ -928,7 +928,7 @@ function FloorBlock({
   onAddSpots,
 }: FloorBlockProps) {
   const isEditingFloor = editingFloor?.id === floor.id;
-  const sectionNameAlreadyExists = floorHasSectionWithName(
+  const sectionNameAlreadyExists = floorHasSectionName(
     floor,
     sectionDraft.name
   );
