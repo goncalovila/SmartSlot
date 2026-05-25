@@ -70,9 +70,15 @@ function SpotCard({ stats, label, color, bgColor, icon, showInactive = false }: 
             </div>
 
             {/* Status */}
-            <span className="text-sm font-medium" style={{ color: stats.available ? "#15803d" : "#dc2626" }}>
-                {stats.available ? "Disponível" : "Cheio"}
-            </span>
+            {stats.activeCount === 0 ? (
+                <span className="text-sm font-medium" style={{ color: "#9ca3af" }}>
+                    Indisponível
+                </span>
+            ) : (
+                <span className="text-sm font-medium" style={{ color: stats.available ? "#15803d" : "#dc2626" }}>
+                    {stats.available ? "Disponível" : "Cheio"}
+                </span>
+            )}
 
             {/* Progress bar */}
             <div className="progress-track">
@@ -109,6 +115,13 @@ export default function OccupancyDashboard({ data }: OccupancyDashboardProps) {
         5: "xl:grid-cols-5",
     };
 
+    const totalActiveSpots =
+        data.standard.activeCount +
+        data.electric.activeCount +
+        data.reducedMobility.activeCount +
+        data.moto.activeCount +
+        (data.booked ? data.booked.activeCount : 0);
+
     const isOverallAvailable =
         data.standard.available ||
         data.electric.available ||
@@ -131,8 +144,8 @@ export default function OccupancyDashboard({ data }: OccupancyDashboardProps) {
                     <p className="text-sm text-text-muted">
                         {data.address}
                         <span className="mx-1.5">•</span>
-                        <span style={{ color: isOverallAvailable ? "#15803d" : "#dc2626" }}>
-                            {isOverallAvailable ? "Disponível" : "Cheio"}
+                        <span style={{ color: totalActiveSpots === 0 ? "#9ca3af" : isOverallAvailable ? "#15803d" : "#dc2626" }}>
+                            {totalActiveSpots === 0 ? "Indisponível" : isOverallAvailable ? "Disponível" : "Cheio"}
                         </span>
                     </p>
                 </div>
