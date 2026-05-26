@@ -152,3 +152,14 @@ export async function getMaxOccupancyRecords(type: SpotType | null = null) {
     );
   }
 }
+
+export async function getAvailableSpots() {
+  try {
+    const response = await api.get("/gestor/parks/available/spots/type");
+
+    return response.data;
+  } catch (error) {
+    handleApiError(error, "Erro ao obter dados de ocupação máxima.");
+  }
+}
+

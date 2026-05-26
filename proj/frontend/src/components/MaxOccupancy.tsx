@@ -50,25 +50,27 @@ export default function MaxOccupancy() {
         {error   && <p className="status-error">{error}</p>}
 
         {!loading && !error && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-8">
-            {occupancyItems.map((item) => (
-              <div key={item.key} className="flex flex-col items-center gap-3">
-                <span className={`text-sm font-medium ${item.colorClass}`}>{item.label}</span>
-                <span className={`text-3xl font-medium ${item.colorClass}`}>
-                  {maxOccupancy[item.key] ?? 0}x
-                </span>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSelectedRecordType(item.key === "TOTAL" ? null : item.key);
-                    setSelectedRecordTitle(item.label);
-                    setIsModalOpen(true);
-                  }}
-                  className="btn-sm"
-                >
-                  Ver
-                </button>
-              </div>
+          <div className="flex flex-wrap justify-center gap-x-50 gap-y-8">
+            {occupancyItems  
+              .filter((item) => item.key === "TOTAL" || item.key in maxOccupancy)
+              .map((item) => (
+                <div key={item.key} className="flex flex-col items-center gap-3">
+                  <span className={`text-sm font-medium ${item.colorClass}`}>{item.label}</span>
+                  <span className={`text-3xl font-medium ${item.colorClass}`}>
+                    {maxOccupancy[item.key] ?? 0}x
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedRecordType(item.key === "TOTAL" ? null : item.key);
+                      setSelectedRecordTitle(item.label);
+                      setIsModalOpen(true);
+                    }}
+                    className="btn-sm"
+                  >
+                    Ver
+                  </button>
+                </div>
             ))}
           </div>
         )}

@@ -21,6 +21,7 @@ import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import ua.ies.smartslot.dto.CurrentOccupancyDTO;
 import ua.ies.smartslot.dto.DetailDashboardSummaryDTO;
+import ua.ies.smartslot.dto.ParkSpotsTypeAvailablesDTO;
 import ua.ies.smartslot.dto.SendMaxOccupancyDTO;
 import ua.ies.smartslot.dto.SendMaxOccupancyRecordsDTO;
 import ua.ies.smartslot.dto.SendOccupancyHistoryDTO;
@@ -303,5 +304,10 @@ public class AnalyticsController {
         } catch(RuntimeException e){
             return ResponseEntity.status(500).build();
         }
+    }
+
+    @GetMapping("/gestor/parks/available/spots/type")
+    public ResponseEntity<ParkSpotsTypeAvailablesDTO> getAvailableSpots(@AuthenticationPrincipal CustomUserDetails principal){
+        return ResponseEntity.ok(analyticsService.getAvailableSpots(principal.getParkId()));
     }
 }

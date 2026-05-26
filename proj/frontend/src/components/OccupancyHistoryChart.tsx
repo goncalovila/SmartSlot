@@ -286,6 +286,25 @@ export default function OccupancyHistoryChart({
     return new Date(`${date}T${hour}`).getTime();
   }
 
+  function getEffectiveEndTime(date: string) {
+    const today = getToday();
+
+    if (date !== today) {
+      return closureTime;
+    }
+
+    const now = new Date();
+    const closingDateTime = new Date(`${date}T${closureTime}`);
+
+    if (now > closingDateTime) {
+      return closureTime;
+    }
+
+    return `${String(now.getHours()).padStart(2, "0")}:${String(
+      now.getMinutes()
+    ).padStart(2, "0")}`;
+  }
+
   function formatXAxis(value: number) {
     const date = new Date(value);
 
@@ -310,8 +329,12 @@ export default function OccupancyHistoryChart({
 
   function getXAxisDomain(): [number, number] {
     if (mode === "live") {
-      const today = new Date().toISOString().split("T")[0];
-      return [buildDateTime(today, openTime), buildDateTime(today, closureTime)];
+      const today = getToday();
+
+      return [
+        buildDateTime(today, openTime),
+        buildDateTime(today, closureTime),
+      ];
     }
 
     if (timeRange === "day") {
@@ -325,16 +348,16 @@ export default function OccupancyHistoryChart({
       const range = getWeekDateRange(selectedWeek);
 
       return [
-        new Date(`${range.startDate}T00:00:00`).getTime(),
-        new Date(`${range.endDate}T23:59:59`).getTime(),
+        buildDateTime(range.startDate, openTime),
+        buildDateTime(range.endDate, getEffectiveEndTime(range.endDate)),
       ];
     }
 
     const range = getMonthDateRange(selectedMonth);
 
     return [
-      new Date(`${range.startDate}T00:00:00`).getTime(),
-      new Date(`${range.endDate}T23:59:59`).getTime(),
+      buildDateTime(range.startDate, openTime),
+      buildDateTime(range.endDate, getEffectiveEndTime(range.endDate)),
     ];
   }
 
@@ -352,22 +375,40 @@ export default function OccupancyHistoryChart({
 
     if (timeRange === "week") {
       const range = getWeekDateRange(selectedWeek);
-      const start = new Date(`${range.startDate}T00:00:00`);
+      const start = new Date(`${range.startDate}T${openTime}`);
+      const end = new Date(`${range.endDate}T${getEffectiveEndTime(range.endDate)}`);
 
-      return Array.from({ length: 7 }, (_, index) => {
+      const days =
+        Math.floor(
+          (new Date(`${range.endDate}T00:00:00`).getTime() -
+            new Date(`${range.startDate}T00:00:00`).getTime()) /
+            (24 * 60 * 60 * 1000)
+        ) + 1;
+
+      return Array.from({ length: days }, (_, index) => {
         const date = new Date(start);
         date.setDate(start.getDate() + index);
         return date.getTime();
-      });
+      }).filter((tick) => tick <= end.getTime());
     }
 
     const range = getMonthDateRange(selectedMonth);
-    const start = new Date(`${range.startDate}T00:00:00`);
-    const end = new Date(`${range.endDate}T00:00:00`);
+    const start = new Date(`${range.startDate}T${openTime}`);
+    const end = new Date(`${range.endDate}T${getEffectiveEndTime(range.endDate)}`);
     const ticks: number[] = [];
 
-    for (let date = new Date(start); date <= end; date.setDate(date.getDate() + 5)) {
+    for (
+      let date = new Date(start);
+      date <= end;
+      date.setDate(date.getDate() + 5)
+    ) {
       ticks.push(date.getTime());
+    }
+
+    const lastTick = end.getTime();
+
+    if (!ticks.includes(lastTick)) {
+      ticks.push(lastTick);
     }
 
     return ticks;
@@ -392,9 +433,11 @@ function getWeekDateRange(weekValue: string) {
   const endDate = new Date(startDate);
   endDate.setDate(startDate.getDate() + 6);
 
+  const formattedEndDate = formatDate(endDate);
+
   return {
     startDate: formatDate(startDate),
-    endDate: formatDate(endDate),
+    endDate: clampEndDateToToday(formattedEndDate),
   };
 }
 
@@ -404,9 +447,12 @@ function getMonthDateRange(monthValue: string) {
   const year = Number(yearString);
   const month = Number(monthString);
 
+  const startDate = formatDate(new Date(year, month - 1, 1));
+  const endDate = formatDate(new Date(year, month, 0));
+
   return {
-    startDate: formatDate(new Date(year, month - 1, 1)),
-    endDate: formatDate(new Date(year, month, 0)),
+    startDate,
+    endDate: clampEndDateToToday(endDate),
   };
 }
 
@@ -415,4 +461,14 @@ function formatDate(date: Date) {
     2,
     "0"
   )}-${String(date.getDate()).padStart(2, "0")}`;
+}
+
+function getToday() {
+  return formatDate(new Date());
+}
+
+function clampEndDateToToday(endDate: string) {
+  const today = getToday();
+
+  return endDate > today ? today : endDate;
 }
