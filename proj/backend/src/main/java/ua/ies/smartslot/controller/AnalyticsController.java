@@ -17,9 +17,11 @@ import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import ua.ies.smartslot.dto.CurrentOccupancyDTO;
 import ua.ies.smartslot.dto.DetailDashboardSummaryDTO;
+import ua.ies.smartslot.dto.ParkSpotsTypeAvailablesDTO;
 import ua.ies.smartslot.dto.SendMaxOccupancyDTO;
 import ua.ies.smartslot.dto.SendMaxOccupancyRecordsDTO;
 import ua.ies.smartslot.dto.SendOccupancyHistoryDTO;
@@ -39,6 +41,12 @@ public class AnalyticsController {
     }
 
     @GetMapping("/parks/{parkId}/occupancy-history/live")
+    @Operation(summary = "Obter histórico de ocupação em tempo real", description = "Retorna os dados de ocupação do parque para o dia atual em modo live.")
+    @ApiResponses(value = {
+        @ApiResponse(responseCode = "200", description = "Histórico de ocupação live obtido com sucesso", content = @Content(mediaType = "application/json", schema = @Schema(implementation = SendOccupancyHistoryDTO.class))),
+        @ApiResponse(responseCode = "404", description = "Parque não encontrado", content = @Content),
+        @ApiResponse(responseCode = "500", description = "Erro interno do servidor", content = @Content)
+    })
     public ResponseEntity<SendOccupancyHistoryDTO> getLiveOccupancyHistory(
         @PathVariable Long parkId
     ) {
@@ -90,6 +98,7 @@ public class AnalyticsController {
             content = @Content
         )
     })
+    @SecurityRequirement(name = "bearerAuth")
     public ResponseEntity<SendOccupancyHistoryDTO> getOccupancyHistory(
         @AuthenticationPrincipal CustomUserDetails principal,
         @RequestParam(required = false) SpotType type,
@@ -169,6 +178,7 @@ public class AnalyticsController {
             content = @Content
         )
     })
+    @SecurityRequirement(name = "bearerAuth")
     public ResponseEntity<DetailDashboardSummaryDTO> getDetailedDashboardSummary(@AuthenticationPrincipal CustomUserDetails principal) {
         return ResponseEntity.ok(analyticsService.getDetailedDashboardSummary(principal.getParkId()));
     }
@@ -206,6 +216,7 @@ public class AnalyticsController {
             content = @Content
         )
     })  
+    @SecurityRequirement(name = "bearerAuth")
     public ResponseEntity<SendPeakTimesDTO> getPeakTimes(@AuthenticationPrincipal CustomUserDetails principal) {
         return ResponseEntity.ok(analyticsService.getPeakTimes(principal.getParkId()));
     }
@@ -243,6 +254,7 @@ public class AnalyticsController {
             content = @Content
         )
     })
+    @SecurityRequirement(name = "bearerAuth")
     public ResponseEntity<SendMaxOccupancyDTO> getMaxOccupancy(@AuthenticationPrincipal CustomUserDetails principal) {
         return ResponseEntity.ok(analyticsService.getMaxOccupancy(principal.getParkId()));
     }
@@ -289,6 +301,7 @@ public class AnalyticsController {
             content = @Content
         )
     })
+    @SecurityRequirement(name = "bearerAuth")
     public ResponseEntity<SendMaxOccupancyRecordsDTO> getMaxOccupancyRecords(@AuthenticationPrincipal CustomUserDetails principal, @RequestParam(required = false) SpotType type) {
         try{
             return ResponseEntity.ok(analyticsService.getMaxOccupancyRecords(principal.getParkId(), type));
@@ -297,5 +310,19 @@ public class AnalyticsController {
         } catch(RuntimeException e){
             return ResponseEntity.status(500).build();
         }
+    }
+
+    @GetMapping("/gestor/parks/available/spots/type")
+    @Operation(summary = "Obter tipos de lugares disponíveis", description = "Devolve os tipos de lugares que existem no parque")
+    @ApiResponses(value = {
+        @ApiResponse(responseCode = "200", description = "Histórico de ocupação live obtido com sucesso", content = @Content(mediaType = "application/json", schema = @Schema(implementation = SendOccupancyHistoryDTO.class))),
+        @ApiResponse(responseCode = "401", description = "Sem autenticação", content = @Content),
+        @ApiResponse(responseCode = "403", description = "Utilizador sem premissão", content = @Content),
+        @ApiResponse(responseCode = "404", description = "Parque não encontrado", content = @Content),
+        @ApiResponse(responseCode = "500", description = "Erro interno do servidor", content = @Content)
+    })
+
+    public ResponseEntity<ParkSpotsTypeAvailablesDTO> getAvailableSpots(@AuthenticationPrincipal CustomUserDetails principal){
+        return ResponseEntity.ok(analyticsService.getAvailableSpots(principal.getParkId()));
     }
 }

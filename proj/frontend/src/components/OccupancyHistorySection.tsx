@@ -13,7 +13,13 @@ const spotTypes = [
   { label: "Mota", value: "MOTO" },
 ] as const;
 
-export default function OccupancyHistorySection() {
+type OccupancyHistorySectionProps = {
+  availableSpotTypes: SpotType[];
+};
+
+export default function OccupancyHistorySection({
+  availableSpotTypes,
+}: OccupancyHistorySectionProps) {
   const [timeRange, setTimeRange] = useState<TimeRange>("day");
   const [selectedType, setSelectedType] = useState<SpotType | null>(null);
   const [selectedDay, setSelectedDay] = useState(getToday());
@@ -46,6 +52,7 @@ export default function OccupancyHistorySection() {
               <input
                 type="date"
                 value={selectedDay}
+                max={getToday()}
                 onChange={(e) => setSelectedDay(e.target.value)}
                 className="outline-none bg-transparent"
               />
@@ -55,6 +62,7 @@ export default function OccupancyHistorySection() {
               <input
                 type="week"
                 value={selectedWeek}
+                max={getCurrentWeek()}
                 onChange={(e) => setSelectedWeek(e.target.value)}
                 className="outline-none bg-transparent"
               />
@@ -64,6 +72,7 @@ export default function OccupancyHistorySection() {
               <input
                 type="month"
                 value={selectedMonth}
+                max={getCurrentMonth()}
                 onChange={(e) => setSelectedMonth(e.target.value)}
                 className="outline-none bg-transparent"
               />
@@ -72,7 +81,9 @@ export default function OccupancyHistorySection() {
         </div>
 
         <div className="flex flex-wrap items-center gap-5">
-          {spotTypes.map((type) => (
+          {spotTypes
+            .filter((type) => type.value === null || availableSpotTypes.includes(type.value))
+            .map((type) => (
             <button
               key={type.label}
               type="button"

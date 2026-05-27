@@ -34,8 +34,12 @@ export default function AddAuthorizedClientModal({
         onSuccess();
         onClose();
       }, 1500);
-    } catch {
-      setErrorMessage("Não foi possível autorizar o cliente.");
+    } catch(error) {
+      if (error instanceof Error) {
+        setErrorMessage(error.message);
+      } else {
+        setErrorMessage("Não foi possível autorizar o cliente.");
+      }
     } finally {
       setIsLoading(false);
     }

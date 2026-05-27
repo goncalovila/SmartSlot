@@ -13,6 +13,7 @@ import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.media.ArraySchema;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import ua.ies.smartslot.dto.SpotResponseDTO;
@@ -24,6 +25,7 @@ import ua.ies.smartslot.service.SubscriptionService;
 @RestController
 @AllArgsConstructor
 @Tag(name = "Subscrições", description = "Endpoints para que os Clientes e Gestores possam gerir os seus planos mensais de estacionamento")
+@SecurityRequirement(name = "bearerAuth")
 public class SubscriptionController {
 
     private final SubscriptionService subscriptionService;

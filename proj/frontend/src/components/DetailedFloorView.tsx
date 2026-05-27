@@ -35,6 +35,7 @@ export default function DetailedFloorView({ onSpotUpdated, liveData }: DetailedF
     const [editType, setEditType] = useState<SpotType | null>(null);
     const [editState, setEditState] = useState<SpotState | null>(null);
     const [editBookable, setEditBookable] = useState<boolean | null>(null);
+    const bookableWasAutoSet = useRef(false);
 
     // Close dropdown when clicking outside
     useEffect(() => {
@@ -90,6 +91,7 @@ export default function DetailedFloorView({ onSpotUpdated, liveData }: DetailedF
         setEditType(spot.type);
         setEditState(spot.state);
         setEditBookable(spot.bookable);
+        bookableWasAutoSet.current = false;
     };
 
     const closePanel = () => {
@@ -97,6 +99,7 @@ export default function DetailedFloorView({ onSpotUpdated, liveData }: DetailedF
         setEditType(null);
         setEditState(null);
         setEditBookable(null);
+        bookableWasAutoSet.current = false;
     };
 
     const handleSaveChanges = async () => {
@@ -287,6 +290,12 @@ export default function DetailedFloorView({ onSpotUpdated, liveData }: DetailedF
                                     setEditState(newState);
                                     if (newState === "BOOKED" && !editBookable) {
                                         setEditBookable(true);
+                                        bookableWasAutoSet.current = true;
+                                    } else if (newState !== "BOOKED") {
+                                        if (bookableWasAutoSet.current) {
+                                            setEditBookable(selectedSpot!.bookable);
+                                        }
+                                        bookableWasAutoSet.current = false;
                                     }
                                 }}
                                 className="w-full border border-border rounded-lg p-2.5 text-sm bg-white outline-none focus:border-primary transition-colors"

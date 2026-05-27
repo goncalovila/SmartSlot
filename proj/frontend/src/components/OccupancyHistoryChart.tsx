@@ -123,24 +123,48 @@ export default function OccupancyHistoryChart({
     }
   }, [timeRange, selectedDay, selectedWeek, selectedMonth, selectedType]);
 
+  const LIVE_BUCKET_MINUTES = 5;
+
+  function floorToBucket(timestamp: number, bucketMinutes: number) {
+    const bucketMs = bucketMinutes * 60 * 1000;
+    return Math.floor(timestamp / bucketMs) * bucketMs;
+  }
+
   const fetchLiveData = useCallback(async () => {
-      if (parkId === undefined) return;
-    
+    if (parkId === undefined) return;
+
     setError(null);
 
     try {
-      const response = (await getCurrentOccupancy(parkId)) as CurrentOccupancyResponse;
+      const response = (await getCurrentOccupancy(
+        parkId
+      )) as CurrentOccupancyResponse;
+
+      const bucketTime = floorToBucket(
+        toTimestamp(response.timestamp),
+        LIVE_BUCKET_MINUTES
+      );
 
       const newPoint: ChartPoint = {
-        time: toTimestamp(response.timestamp),
+        time: bucketTime,
         occupiedSpots: response.occupiedSpots,
       };
 
-      setData((prev) =>
-        prev.some((point) => point.time === newPoint.time)
-          ? prev
-          : [...prev, newPoint]
-      );
+      setData((prev) => {
+        const existingIndex = prev.findIndex(
+          (point) => point.time === newPoint.time
+        );
+
+        if (existingIndex !== -1) {
+          const updated = [...prev];
+
+          updated[existingIndex] = newPoint;
+
+          return updated;
+        }
+
+        return [...prev, newPoint].sort((a, b) => a.time - b.time);
+      });
     } catch (err) {
       setError(
         err instanceof Error
@@ -199,8 +223,8 @@ export default function OccupancyHistoryChart({
   }, [mode, pollingIntervalMs, fetchLiveData, fetchLiveHistory]);
 
   return (
-    <div className="card w-full">
-      <div className="mb-6">
+    <div className="card w-full !p-4 sm:!p-6">
+      <div className="mb-4 sm:mb-6">
         <h2 className="text-lg font-semibold text-primary">
           Histórico de Ocupação
         </h2>
@@ -222,7 +246,7 @@ export default function OccupancyHistoryChart({
       {error && <p className="status-error">{error}</p>}
 
       {!loading && !error && data.length > 0 && (
-        <div className="h-[320px] w-full">
+        <div className="h-[280px] sm:h-[320px] w-full">
           <ResponsiveContainer width="100%" height="100%">
             <AreaChart data={data}>
               <defs>
@@ -286,6 +310,17 @@ export default function OccupancyHistoryChart({
     return new Date(`${date}T${hour}`).getTime();
   }
 
+  function getOperationalDomain(date: string): [number, number] {
+    const start = buildDateTime(date, openTime);
+    let end = buildDateTime(date, closureTime);
+
+    if (end <= start) {
+      end += 24 * 60 * 60 * 1000;
+    }
+
+    return [start, end];
+  }
+
   function formatXAxis(value: number) {
     const date = new Date(value);
 
@@ -310,41 +345,45 @@ export default function OccupancyHistoryChart({
 
   function getXAxisDomain(): [number, number] {
     if (mode === "live") {
-      const today = new Date().toISOString().split("T")[0];
-      return [buildDateTime(today, openTime), buildDateTime(today, closureTime)];
+      const today = formatDate(new Date());
+      return getOperationalDomain(today);
     }
 
     if (timeRange === "day") {
-      return [
-        buildDateTime(selectedDay, openTime),
-        buildDateTime(selectedDay, closureTime),
-      ];
+      return getOperationalDomain(selectedDay);
     }
 
     if (timeRange === "week") {
       const range = getWeekDateRange(selectedWeek);
 
       return [
-        new Date(`${range.startDate}T00:00:00`).getTime(),
-        new Date(`${range.endDate}T23:59:59`).getTime(),
+        buildDateTime(range.startDate, openTime),
+        getOperationalDomain(range.endDate)[1],
       ];
     }
 
     const range = getMonthDateRange(selectedMonth);
 
     return [
-      new Date(`${range.startDate}T00:00:00`).getTime(),
-      new Date(`${range.endDate}T23:59:59`).getTime(),
+      buildDateTime(range.startDate, openTime),
+      getOperationalDomain(range.endDate)[1],
     ];
   }
 
   function getXAxisTicks() {
     if (timeRange === "day" || mode === "live") {
-      const [start, end] = getXAxisDomain();
-      const ticks: number[] = [];
+      const date = mode === "live" ? formatDate(new Date()) : selectedDay;
+      const [start, end] = getOperationalDomain(date);
 
-      for (let time = start; time <= end; time += 2 * 60 * 60 * 1000) {
+      const ticks: number[] = [];
+      const step = 2 * 60 * 60 * 1000;
+
+      for (let time = start; time <= end; time += step) {
         ticks.push(time);
+      }
+
+      if (!ticks.includes(end)) {
+        ticks.push(end);
       }
 
       return ticks;
@@ -352,22 +391,40 @@ export default function OccupancyHistoryChart({
 
     if (timeRange === "week") {
       const range = getWeekDateRange(selectedWeek);
-      const start = new Date(`${range.startDate}T00:00:00`);
+      const start = new Date(`${range.startDate}T${openTime}`);
+      const end = new Date(getOperationalDomain(range.endDate)[1]);
 
-      return Array.from({ length: 7 }, (_, index) => {
+      const days =
+        Math.floor(
+          (new Date(`${range.endDate}T00:00:00`).getTime() -
+            new Date(`${range.startDate}T00:00:00`).getTime()) /
+            (24 * 60 * 60 * 1000)
+        ) + 1;
+
+      return Array.from({ length: days }, (_, index) => {
         const date = new Date(start);
         date.setDate(start.getDate() + index);
         return date.getTime();
-      });
+      }).filter((tick) => tick <= end.getTime());
     }
 
     const range = getMonthDateRange(selectedMonth);
-    const start = new Date(`${range.startDate}T00:00:00`);
-    const end = new Date(`${range.endDate}T00:00:00`);
+    const start = new Date(`${range.startDate}T${openTime}`);
+    const end = new Date(getOperationalDomain(range.endDate)[1]);
     const ticks: number[] = [];
 
-    for (let date = new Date(start); date <= end; date.setDate(date.getDate() + 5)) {
+    for (
+      let date = new Date(start);
+      date <= end;
+      date.setDate(date.getDate() + 5)
+    ) {
       ticks.push(date.getTime());
+    }
+
+    const lastTick = end.getTime();
+
+    if (!ticks.includes(lastTick)) {
+      ticks.push(lastTick);
     }
 
     return ticks;
@@ -392,9 +449,11 @@ function getWeekDateRange(weekValue: string) {
   const endDate = new Date(startDate);
   endDate.setDate(startDate.getDate() + 6);
 
+  const formattedEndDate = formatDate(endDate);
+
   return {
     startDate: formatDate(startDate),
-    endDate: formatDate(endDate),
+    endDate: clampEndDateToToday(formattedEndDate),
   };
 }
 
@@ -404,9 +463,12 @@ function getMonthDateRange(monthValue: string) {
   const year = Number(yearString);
   const month = Number(monthString);
 
+  const startDate = formatDate(new Date(year, month - 1, 1));
+  const endDate = formatDate(new Date(year, month, 0));
+
   return {
-    startDate: formatDate(new Date(year, month - 1, 1)),
-    endDate: formatDate(new Date(year, month, 0)),
+    startDate,
+    endDate: clampEndDateToToday(endDate),
   };
 }
 
@@ -415,4 +477,14 @@ function formatDate(date: Date) {
     2,
     "0"
   )}-${String(date.getDate()).padStart(2, "0")}`;
+}
+
+function getToday() {
+  return formatDate(new Date());
+}
+
+function clampEndDateToToday(endDate: string) {
+  const today = getToday();
+
+  return endDate > today ? today : endDate;
 }

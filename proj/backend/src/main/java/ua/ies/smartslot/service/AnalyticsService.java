@@ -1,13 +1,20 @@
 package ua.ies.smartslot.service;
 
 import java.time.DayOfWeek;
+import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
+import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -15,12 +22,15 @@ import org.springframework.web.server.ResponseStatusException;
 
 import ua.ies.smartslot.dto.CurrentOccupancyDTO;
 import ua.ies.smartslot.dto.DetailDashboardSummaryDTO;
+import ua.ies.smartslot.dto.ParkSpotsTypeAvailablesDTO;
 import ua.ies.smartslot.dto.SendMaxOccupancyDTO;
 import ua.ies.smartslot.dto.SendMaxOccupancyRecordsDTO;
 import ua.ies.smartslot.dto.SendOccupancyHistoryDTO;
 import ua.ies.smartslot.dto.SendPeakTimesDTO;
 import ua.ies.smartslot.enums.SpotType;
 import ua.ies.smartslot.model.OccupancyEvent;
+import ua.ies.smartslot.model.Park;
+import ua.ies.smartslot.model.ParkingSpot;
 import ua.ies.smartslot.repository.OccupancyReadingRepository;
 import ua.ies.smartslot.repository.ParkRepository;
 import ua.ies.smartslot.service.analytics.DetailedDashboardService;
@@ -67,6 +77,21 @@ public class AnalyticsService {
         return maxOccupancyService.getMaxOccupancyRecords(parkId, type);
     }
 
+    public ParkSpotsTypeAvailablesDTO getAvailableSpots(Long parkId) {
+        Park park = parkRepository.findById(parkId)
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Parque não encontrado"));
+
+        Set<SpotType> availableTypes = park.getFloors().stream()
+            .flatMap(floor -> floor.getSections().stream())
+            .flatMap(section -> section.getSpots().stream())
+            .map(ParkingSpot::getType)
+            .collect(Collectors.toCollection(LinkedHashSet::new));
+
+        return new ParkSpotsTypeAvailablesDTO(
+            new ArrayList<>(availableTypes)
+        );
+    }
+
     public SendPeakTimesDTO getPeakTimes(long parkId){
         parkRepository.findById(parkId)
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Parque não encontrado"));
@@ -81,44 +106,98 @@ public class AnalyticsService {
         return new SendPeakTimesDTO(peakTimes);
     }
 
-    private LocalTime getPeakHourForDay(List<OccupancyEvent> events, DayOfWeek targetDay){
-        ZoneId zoneId= ZoneId.of("Europe/Lisbon");
+    private LocalTime getPeakHourForDay(List<OccupancyEvent> events, DayOfWeek targetDay) {
+        ZoneId zoneId = ZoneId.of("Europe/Lisbon");
 
-        Map<Integer, Integer> hourCounts = new HashMap<>();
+        // Guarda os lugares atualmente ocupados
+        Set<Long> occupiedSpots = new HashSet<>();
 
-        for (OccupancyEvent event : events){
+        // Para cada hora, guarda a soma de minutos ocupados
+        Map<Integer, Long> occupiedMinutesByHour = new HashMap<>();
 
-            // ignorar eventos não ocupados
-            if (!event.getOccupied()) {
+        for (int i = 0; i < events.size(); i++) {
+            OccupancyEvent currentEvent = events.get(i);
+
+            Long spotId = currentEvent.getParkingSpotId();
+
+            ZonedDateTime currentTime = currentEvent.getTime().atZone(zoneId);
+
+            // Atualizar o estado do lugar
+            if (currentEvent.getOccupied()) {
+                occupiedSpots.add(spotId);
+            } else {
+                occupiedSpots.remove(spotId);
+            }
+
+            // Se não houver próximo evento, não sabemos até quando este estado durou
+            if (i + 1 >= events.size()) {
                 continue;
             }
 
-            ZonedDateTime zdt = event.getTime().atZone(zoneId);
+            OccupancyEvent nextEvent = events.get(i + 1);
+            ZonedDateTime nextTime = nextEvent.getTime().atZone(zoneId);
 
-            // filtrar pelo dia da semana
-            if (zdt.getDayOfWeek() != targetDay) {
-                continue;
-            }
-
-            int hour = zdt.getHour();
-
-            hourCounts.put(hour, hourCounts.getOrDefault(hour, 0) + 1);
+            // Adicionar a ocupação atual ao intervalo entre currentTime e nextTime
+            addOccupiedMinutes(
+                occupiedMinutesByHour,
+                currentTime,
+                nextTime,
+                occupiedSpots.size(),
+                targetDay
+            );
         }
 
-        // encontrar a hora com mais eventos
         int bestHour = -1;
-        int maxCount = -1;
+        long maxOccupiedMinutes = -1;
 
-        for (Map.Entry<Integer, Integer> entry : hourCounts.entrySet()){
+        for (Map.Entry<Integer, Long> entry : occupiedMinutesByHour.entrySet()) {
             int hour = entry.getKey();
-            int count = entry.getValue();
+            long occupiedMinutes = entry.getValue();
 
-            if (count > maxCount || (count == maxCount && hour < bestHour)) {
-                maxCount = count;
+            if (occupiedMinutes > maxOccupiedMinutes ||
+                (occupiedMinutes == maxOccupiedMinutes && hour < bestHour)) {
+                maxOccupiedMinutes = occupiedMinutes;
                 bestHour = hour;
             }
         }
 
         return bestHour == -1 ? null : LocalTime.of(bestHour, 0);
+    }
+
+    private void addOccupiedMinutes(
+        Map<Integer, Long> occupiedMinutesByHour,
+        ZonedDateTime start,
+        ZonedDateTime end,
+        int occupiedCount,
+        DayOfWeek targetDay
+    ) {
+        if (!start.isBefore(end) || occupiedCount == 0) {
+            return;
+        }
+
+        ZonedDateTime cursor = start;
+
+        while (cursor.isBefore(end)) {
+            ZonedDateTime nextHour = cursor
+                .truncatedTo(ChronoUnit.HOURS)
+                .plusHours(1);
+
+            ZonedDateTime intervalEnd = nextHour.isBefore(end) ? nextHour : end;
+
+            if (cursor.getDayOfWeek() == targetDay) {
+                int hour = cursor.getHour();
+
+                long minutes = Duration.between(cursor, intervalEnd).toMinutes();
+
+                long occupiedMinutes = minutes * occupiedCount;
+
+                occupiedMinutesByHour.put(
+                    hour,
+                    occupiedMinutesByHour.getOrDefault(hour, 0L) + occupiedMinutes
+                );
+            }
+
+            cursor = intervalEnd;
+        }
     }
 }

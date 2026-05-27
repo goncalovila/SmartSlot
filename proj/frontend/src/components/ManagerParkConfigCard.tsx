@@ -226,6 +226,37 @@ function isValidSectionDraft(draft: SectionDraft): boolean {
   return draft.name.trim().length > 0 && isValidSpotDraft(draft);
 }
 
+function normalizeName(name: string) {
+  return name.trim().toLowerCase();
+}
+
+function parkHasFloorName(
+  park: ParkFullInfoDTO,
+  name: string,
+  ignoredFloorId?: number
+) {
+  const normalizedName = normalizeName(name);
+
+  return park.floors.some(
+    (floor) =>
+      floor.id !== ignoredFloorId && normalizeName(floor.name) === normalizedName
+  );
+}
+
+function floorHasSectionName(
+  floor: FloorFullInfoDTO,
+  name: string,
+  ignoredSectionId?: number
+) {
+  const normalizedName = normalizeName(name);
+
+  return floor.sections.some(
+    (section) =>
+      section.id !== ignoredSectionId &&
+      normalizeName(section.name) === normalizedName
+  );
+}
+
 export default function ManagerParkConfigCard() {
   const [park, setPark] = useState<ParkFullInfoDTO | null>(null);
   const [parkForm, setParkForm] = useState<ParkForm | null>(null);
@@ -281,7 +312,7 @@ export default function ManagerParkConfigCard() {
       setError(null);
       setSuccess(null);
 
-      await updateManagerPark({
+      const updatedPark = await updateManagerPark({
         ...parkForm,
         openTime: parkForm.openTime
           ? toApiTime(parkForm.openTime)
@@ -291,6 +322,18 @@ export default function ManagerParkConfigCard() {
           ? toApiTime(parkForm.closureTime)
           : undefined,
       });
+
+      window.dispatchEvent(
+        new CustomEvent("authChanged", {
+          detail: {
+            park: {
+              id: updatedPark.id,
+              name: updatedPark.name,
+              visibility: updatedPark.visibility,
+            },
+          },
+        })
+      );
 
       setEditingPark(false);
       setSuccess("Informações do parque atualizadas.");
@@ -307,6 +350,8 @@ export default function ManagerParkConfigCard() {
   }
 
   async function handleAddFloor() {
+    if (!park) return;
+
     const name = floorDraft.name.trim();
     const section = {
       ...floorDraft.section,
@@ -316,6 +361,11 @@ export default function ManagerParkConfigCard() {
 
     if (!name || !isValidSectionDraft(section)) {
       setError("O novo piso precisa de uma secção com pelo menos um lugar.");
+      return;
+    }
+
+    if (parkHasFloorName(park, name)) {
+      setError("Já existe um piso com esse nome neste parque.");
       return;
     }
 
@@ -347,14 +397,21 @@ export default function ManagerParkConfigCard() {
   }
 
   async function handleUpdateFloor() {
-    if (!editingFloor || !editingFloor.name.trim()) return;
+    if (!park || !editingFloor || !editingFloor.name.trim()) return;
+
+    const name = editingFloor.name.trim();
+
+    if (parkHasFloorName(park, name, editingFloor.id)) {
+      setError("Já existe um piso com esse nome neste parque.");
+      return;
+    }
 
     try {
       setSaving(true);
       setError(null);
       setSuccess(null);
 
-      await updateFloor(editingFloor.id, { name: editingFloor.name.trim() });
+      await updateFloor(editingFloor.id, { name });
       setEditingFloor(null);
       setSuccess("Piso atualizado.");
       await loadPark();
@@ -390,7 +447,9 @@ export default function ManagerParkConfigCard() {
   }
 
   async function handleAddSection(floorId: number) {
-    const floor = park?.floors.find((currentFloor) => currentFloor.id === floorId);
+    if (!park) return;
+
+    const floor = park.floors.find((currentFloor) => currentFloor.id === floorId);
     if (!floor) return;
 
     const draft = sectionDrafts[floorId] ?? emptySectionDraftForFloor(floor);
@@ -402,6 +461,11 @@ export default function ManagerParkConfigCard() {
 
     if (!isValidSectionDraft(section)) {
       setError("A nova secção precisa de ter pelo menos um lugar.");
+      return;
+    }
+
+    if (floorHasSectionName(floor, section.name)) {
+      setError("Já existe uma secção com esse nome neste piso.");
       return;
     }
 
@@ -430,7 +494,19 @@ export default function ManagerParkConfigCard() {
   }
 
   async function handleUpdateSection() {
-    if (!editingSection || !editingSection.name.trim()) return;
+    if (!park || !editingSection || !editingSection.name.trim()) return;
+
+    const name = editingSection.name.trim();
+    const floor = park.floors.find((currentFloor) =>
+      currentFloor.sections.some((section) => section.id === editingSection.id)
+    );
+
+    if (!floor) return;
+
+    if (floorHasSectionName(floor, name, editingSection.id)) {
+      setError("Já existe uma secção com esse nome neste piso.");
+      return;
+    }
 
     try {
       setSaving(true);
@@ -438,7 +514,7 @@ export default function ManagerParkConfigCard() {
       setSuccess(null);
 
       await updateSection(editingSection.id, {
-        name: editingSection.name.trim(),
+        name,
       });
       setEditingSection(null);
       setSuccess("Secção atualizada.");
@@ -852,7 +928,13 @@ function FloorBlock({
   onAddSpots,
 }: FloorBlockProps) {
   const isEditingFloor = editingFloor?.id === floor.id;
+  const sectionNameAlreadyExists = floorHasSectionName(
+    floor,
+    sectionDraft.name
+  );
 
+  const canAddSection =
+    isValidSectionDraft(sectionDraft) && !sectionNameAlreadyExists;
   return (
     <article className="rounded-2xl border border-gray-200 p-5">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
@@ -917,7 +999,7 @@ function FloorBlock({
           <p className="font-bold text-emerald-800">Nova secção</p>
           <button
             type="button"
-            disabled={saving || !isValidSectionDraft(sectionDraft)}
+            disabled={saving || !canAddSection}
             onClick={onAddSection}
             className="flex items-center gap-2 rounded-xl border border-emerald-700 bg-white px-4 py-2 text-sm font-semibold text-emerald-700 hover:bg-emerald-50 disabled:opacity-50"
           >
@@ -932,6 +1014,11 @@ function FloorBlock({
           showSectionName
           onChange={(data) => onSetSectionDraft({ ...sectionDraft, ...data })}
         />
+        {sectionNameAlreadyExists && (
+          <p className="mt-2 text-sm font-semibold text-red-600">
+            Já existe uma secção com esse nome neste piso.
+          </p>
+        )}
       </div>
     </article>
   );

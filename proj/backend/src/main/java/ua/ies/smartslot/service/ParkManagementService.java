@@ -5,11 +5,14 @@ import lombok.AllArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.web.server.ResponseStatusException;
 
 import ua.ies.smartslot.dto.*;
 import ua.ies.smartslot.enums.Role;
 import ua.ies.smartslot.enums.SpotState;
+import ua.ies.smartslot.enums.SpotType;
 import ua.ies.smartslot.enums.Visibility;
 import ua.ies.smartslot.exception.ResourceNotFoundException;
 import ua.ies.smartslot.model.Floor;
@@ -17,6 +20,7 @@ import ua.ies.smartslot.model.Park;
 import ua.ies.smartslot.model.ParkingSpot;
 import ua.ies.smartslot.model.Section;
 import ua.ies.smartslot.model.User;
+import ua.ies.smartslot.publisher.ParkingStructureEventPublisher;
 import ua.ies.smartslot.repository.ParkRepository;
 import ua.ies.smartslot.repository.SectionRepository;
 import ua.ies.smartslot.repository.SpotRepository;
@@ -25,8 +29,10 @@ import ua.ies.smartslot.repository.FloorRepository;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 @Service
@@ -38,8 +44,12 @@ public class ParkManagementService {
     private final FloorRepository floorRepository;
     private final UserService userService;
     private final UserRepository userRepository;
+    private final ParkingStructureEventPublisher parkingStructureEventPublisher;
 
+    @Transactional
     public void savePark(CreateParkDTO parkDTO, User manager) {
+        validateParkStructureNames(parkDTO);
+
         Park park = Park.builder()
                 .name(parkDTO.getName())
                 .address(parkDTO.getAddress())
@@ -60,12 +70,18 @@ public class ParkManagementService {
         userRepository.save(manager);
         
         parkRepository.save(park);
+
+        publishFullStructureChangedAfterCommit();
+    }
+
+    private static String normalizeName(String name) {
+        return name.trim().toLowerCase();
     }
 
     private static Floor buildFloor(CreateFloorDTO floorDTO, Park park) {
         validateFloorDTO(floorDTO);
 
-        Floor floor = new Floor(floorDTO.getName(), park);
+        Floor floor = new Floor(floorDTO.getName().trim(), park);
 
         for (CreateSectionDTO sectionDTO : floorDTO.getSections()) {
             floor.addSection(buildSection(sectionDTO, floor));
@@ -77,7 +93,7 @@ public class ParkManagementService {
     private static Section buildSection(CreateSectionDTO sectionDTO, Floor floor) {
         validateSectionDTO(sectionDTO);
 
-        Section section = new Section(sectionDTO.getName(), floor);
+        Section section = new Section(sectionDTO.getName().trim(), floor);
 
         for (CreateParkingSpotDTO spotDTO : sectionDTO.getSpots()) {
             section.addSpot(
@@ -104,6 +120,36 @@ public class ParkManagementService {
 
         if (sectionDTO.getSpots() == null || sectionDTO.getSpots().isEmpty()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "A secção deve ter pelo menos um lugar");
+        }
+    }
+
+    private static void validateParkStructureNames(CreateParkDTO parkDTO) {
+        if (parkDTO == null || parkDTO.getFloors() == null) {
+            return;
+        }
+
+        Set<String> floorNames = new HashSet<>();
+        for (CreateFloorDTO floorDTO : parkDTO.getFloors()) {
+            validateFloorDTO(floorDTO);
+            validateUniqueName(floorNames, floorDTO.getName(), "Já existe um piso com esse nome neste parque");
+            validateSectionNamesInNewFloor(floorDTO.getSections());
+        }
+    }
+
+    private static void validateSectionNamesInNewFloor(List<CreateSectionDTO> sections) {
+        Set<String> sectionNames = new HashSet<>();
+
+        for (CreateSectionDTO sectionDTO : sections) {
+            validateSectionDTO(sectionDTO);
+            validateUniqueName(sectionNames, sectionDTO.getName(), "Já existe uma secção com esse nome neste piso");
+        }
+    }
+
+    private static void validateUniqueName(Set<String> names, String name, String message) {
+        String normalizedName = normalizeName(name);
+
+        if (!names.add(normalizedName)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, message);
         }
     }
 
@@ -186,7 +232,8 @@ public class ParkManagementService {
             park.setVisibility(dto.getVisibility());
         }
 
-    parkRepository.save(park);
+        parkRepository.save(park);
+        publishStructureChangedAfterCommit(park.getId());
         return new ParkResponseDTO(park.getId(), park.getName(), park.getAddress(), park.getOpenTime(), park.getClosureTime(), park.getManager().getEmail(), park.getSubscriptionValue(), park.getVisibility());
     }
 
@@ -196,6 +243,7 @@ public class ParkManagementService {
         Long manager_id= park.getManager().getId();
         parkRepository.deleteById(id);
         userService.deleteUser(manager_id);
+        publishFullStructureChangedAfterCommit();
     }
 
     @Transactional(readOnly = true)
@@ -244,19 +292,29 @@ public class ParkManagementService {
     //Gestão de Pisos
     @Transactional
     public FloorResponseDTO addFloorToPark(Long parkId, CreateFloorDTO dto) {
+        validateFloorDTO(dto);
         Park park = parkRepository.findById(parkId).orElseThrow(() ->  new ResponseStatusException(HttpStatus.NOT_FOUND, "Parque não encontrado"));
+        validateNewFloorName(park, dto.getName());
+        validateSectionNamesInNewFloor(dto.getSections());
         Floor floor = buildFloor(dto, park);
         park.addFloor(floor);
+        publishStructureChangedAfterCommit(parkId);
         return convertFloorToDto(floorRepository.save(floor));
     }
 
     @Transactional
     public FloorResponseDTO updateFloor(Long parkId, Long id, UpdateFloorDTO floorDTO) {
+        if (floorDTO == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "O nome do piso é obrigatório");
+        }
+
         Floor floor = floorRepository.findByIdAndParkId(id, parkId);
         if(floor == null){
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Piso não encontrado");
         }
-        floor.setName(floorDTO.getName());
+        validateUpdatedFloorName(floor.getPark(), id, floorDTO.getName());
+        floor.setName(floorDTO.getName().trim());
+        publishStructureChangedAfterCommit(parkId);
         return convertFloorToDto(floorRepository.save(floor));
     }
 
@@ -266,29 +324,45 @@ public class ParkManagementService {
         if(floor == null){
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Piso não encontrado");
         }
-
         floorRepository.deleteById(id);
+        publishStructureChangedAfterCommit(parkId);
     }
 
     //Gestão de Secções
     @Transactional
     public SectionResponseDTO addSectionToFloor(Long parkId, Long floorId, CreateSectionDTO dto) {
+        validateSectionDTO(dto);
         Floor floor = floorRepository.findByIdAndParkId(floorId, parkId);
         if(floor == null){
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Piso não encontrado");
         }
+        validateNewSectionName(floor, dto.getName());
         Section section = buildSection(dto, floor);
         floor.addSection(section);
+        publishStructureChangedAfterCommit(parkId);
         return convertSectionToDto(sectionRepository.save(section));
     }
 
     @Transactional
     public SectionResponseDTO updateSection(Long parkId, Long id, UpdateSectionDTO sectionDTO) {
+        if (sectionDTO == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "O nome da secção é obrigatório");
+        }
+
         Section section = sectionRepository.findByIdAndFloorParkId(id, parkId);
         if(section == null){
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Secção não encontrado");
         }
-        section.setName(sectionDTO.getName());
+        validateUpdatedSectionName(section.getFloor(), id, sectionDTO.getName());
+
+        String oldName = section.getName();
+        String newName = sectionDTO.getName().trim();
+
+        section.setName(newName);
+        renameSectionSpots(section, oldName, newName);
+
+        publishStructureChangedAfterCommit(parkId);
+
         return convertSectionToDto(sectionRepository.save(section));
     }
 
@@ -299,6 +373,7 @@ public class ParkManagementService {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Secção não encontrado");
         }
         sectionRepository.deleteById(id);
+        publishStructureChangedAfterCommit(parkId);
     }
 
     //Gestão de Lugares
@@ -317,6 +392,7 @@ public class ParkManagementService {
             section.addSpot(spot);
             spotsCreated.add(convertSpotToDto(spotRepository.save(spot)));
         }
+        publishStructureChangedAfterCommit(parkId);
         return spotsCreated;
     }
 
@@ -327,6 +403,7 @@ public class ParkManagementService {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Lugar não encontrado");
         }
         spotRepository.deleteById(id);
+        publishStructureChangedAfterCommit(parkId);
     }
 
     public VisibilityResponseDTO updateVisibility(Long parkId, VisibilityRequestDTO request){
@@ -354,7 +431,7 @@ public class ParkManagementService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Cliente nao encontrado com email: " + clientEmail));
 
         if(client.getRole() != Role.CLIENT){
-                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Utilizador não é um Cliente");
+                throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Cliente nao encontrado com email: " + clientEmail);
         }
 
         park.addAuthorizedClient(client);
@@ -397,7 +474,7 @@ public class ParkManagementService {
                 .collect(Collectors.toList());
     }
 
-    public List<OccupancySummaryDTO> getAccessibleParks(Long clientId){
+    public List<OccupancySummaryDTO> getAccessibleParks(Long clientId, SpotType type){
         User client = userRepository.findById(clientId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Cliente nao encontrado com id: " + clientId));
 
@@ -406,7 +483,6 @@ public class ParkManagementService {
         }
 
         return client.getAuthorizedParks().stream()
-                // map each Park in the stream to a corresponding ParkSummaryDTO
                 .map(park -> {
                     OccupancySummaryDTO dto = new OccupancySummaryDTO();
 
@@ -414,15 +490,132 @@ public class ParkManagementService {
                     dto.setName(park.getName());
                     dto.setAddress(park.getAddress());
 
-                    dto.setActiveCount(spotRepository.countByParkIdAndState(park.getId(), SpotState.ACTIVE));
-                    dto.setOccupiedCount(spotRepository.countOccupiedByParkId(park.getId()));
+                    if (type == null) {
+                        dto.setActiveCount(spotRepository.countByParkIdAndState(park.getId(), SpotState.ACTIVE));
+                        dto.setOccupiedCount(spotRepository.countOccupiedByParkId(park.getId()));
+                    } else {
+                        dto.setActiveCount(spotRepository.countByParkIdAndTypeAndState(park.getId(), type, SpotState.ACTIVE));
+                        dto.setOccupiedCount(spotRepository.countOccupiedByParkIdAndType(park.getId(), type));
+                    }
 
                     return dto;
-                    // this makes so parks with zero spots of that type aren't displayed
                 }).filter(dto -> dto.getActiveCount() > 0).toList();
     }
 
-    // Conversores para DTOs
+    private void publishStructureChangedAfterCommit(Long parkId) {
+        TransactionSynchronizationManager.registerSynchronization(
+                new TransactionSynchronization() {
+                    @Override
+                    public void afterCommit() {
+                        parkingStructureEventPublisher.publishStructureChanged(parkId);
+                    }
+                }
+        );
+    }
+
+    private void publishFullStructureChangedAfterCommit() {
+        TransactionSynchronizationManager.registerSynchronization(
+                new TransactionSynchronization() {
+                    @Override
+                    public void afterCommit() {
+                        parkingStructureEventPublisher.publishStructureChanged();
+                    }
+                }
+        );
+    }
+
+
+    private void validateNewFloorName(Park park, String name) {
+        validateRequiredName(name, "O nome do piso é obrigatório");
+
+        boolean alreadyExists = park.getFloors().stream()
+                .anyMatch(floor -> normalizeName(floor.getName()).equals(normalizeName(name)));
+
+        if (alreadyExists) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Já existe um piso com esse nome neste parque");
+        }
+    }
+
+    private void validateUpdatedFloorName(Park park, Long floorId, String name) {
+        validateRequiredName(name, "O nome do piso é obrigatório");
+
+        boolean alreadyExists = park.getFloors().stream()
+                .anyMatch(floor -> !floor.getId().equals(floorId)
+                        && normalizeName(floor.getName()).equals(normalizeName(name)));
+
+        if (alreadyExists) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Já existe um piso com esse nome neste parque");
+        }
+    }
+
+    private void validateNewSectionName(Floor floor, String name) {
+        validateRequiredName(name, "O nome da secção é obrigatório");
+
+        boolean alreadyExists = floor.getSections().stream()
+                .anyMatch(section -> normalizeName(section.getName()).equals(normalizeName(name)));
+
+        if (alreadyExists) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Já existe uma secção com esse nome neste piso");
+        }
+    }
+
+    private void validateUpdatedSectionName(Floor floor, Long sectionId, String name) {
+        validateRequiredName(name, "O nome da secção é obrigatório");
+
+        boolean alreadyExists = floor.getSections().stream()
+                .anyMatch(section -> !section.getId().equals(sectionId)
+                        && normalizeName(section.getName()).equals(normalizeName(name)));
+
+        if (alreadyExists) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Já existe uma secção com esse nome neste piso");
+        }
+    }
+
+    private void validateRequiredName(String name, String message) {
+        if (name == null || name.isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, message);
+        }
+    }
+
+    private void renameSectionSpots(Section section, String oldSectionName, String newSectionName) {
+        String oldPrefix = getSpotPrefixFromSectionName(oldSectionName);
+        String newPrefix = getSpotPrefixFromSectionName(newSectionName);
+
+        for (ParkingSpot spot : section.getSpots()) {
+            String currentName = spot.getName();
+
+            if (startsWithSpotPrefix(currentName, oldSectionName)) {
+                spot.setName(newSectionName + currentName.substring(oldSectionName.length()));
+            } else if (startsWithSpotPrefix(currentName, oldPrefix)) {
+                spot.setName(newPrefix + currentName.substring(oldPrefix.length()));
+            }
+        }
+    }
+
+    private boolean startsWithSpotPrefix(String spotName, String prefix) {
+        if (!spotName.startsWith(prefix)) {
+            return false;
+        }
+
+        if (spotName.length() == prefix.length()) {
+            return true;
+        }
+
+        char nextCharacter = spotName.charAt(prefix.length());
+
+        return Character.isDigit(nextCharacter) || !Character.isLetterOrDigit(nextCharacter);
+    }
+
+    private String getSpotPrefixFromSectionName(String sectionName) {
+        String trimmedName = sectionName.trim();
+        int lastSpace = trimmedName.lastIndexOf(' ');
+
+        if (lastSpace == -1) {
+            return trimmedName;
+        }
+
+        return trimmedName.substring(lastSpace + 1);
+    }
 
     private ParkResponseDTO convertToResponseDto(Park park) {
         return new ParkResponseDTO(park.getId(), 

@@ -57,6 +57,20 @@ public class OccupancyHistoryService {
         LocalDate today = LocalDate.now(zoneId);
         LocalDate effectiveEndDate = (endDate != null) ? endDate : today;
 
+        if (startDate.isAfter(today)) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "startDate não pode ser uma data futura"
+            );
+        }
+
+        if (effectiveEndDate.isAfter(today)) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "endDate não pode ser uma data futura"
+            );
+        }
+
         if (startDate.isAfter(effectiveEndDate)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                     "startDate não pode ser posterior a endDate");
@@ -86,30 +100,52 @@ public class OccupancyHistoryService {
         return new SendOccupancyHistoryDTO(type, totalSpots, points, isLive, park.getOpenTime(), park.getClosureTime());
     }
 
-    /**
-     * Calculates the effective end datetime for a given date.
-     * If the date is today, returns the earlier of now or closingTime.
-     * Otherwise, returns the closingTime for that date.
-     */
-    private LocalDateTime calculateEffectiveEnd(LocalDate date, LocalTime closingTime, ZoneId zoneId) {
-        LocalDateTime closingDateTime = LocalDateTime.of(date, closingTime);
-        if (date.isEqual(LocalDate.now(zoneId))) {
-            LocalDateTime now = LocalDateTime.now(zoneId);
-            return now.isBefore(closingDateTime) ? now : closingDateTime;
+    private LocalDateTime calculateScheduledEnd(
+            LocalDate date,
+            LocalTime openingTime,
+            LocalTime closingTime
+    ) {
+        LocalDateTime end = LocalDateTime.of(date, closingTime);
+
+        if (!closingTime.isAfter(openingTime)) {
+            end = end.plusDays(1);
         }
-        return closingDateTime;
+
+        return end;
+    }
+
+    private LocalDateTime calculateEffectiveEnd(
+            LocalDate date,
+            LocalTime openingTime,
+            LocalTime closingTime,
+            ZoneId zoneId
+    ) {
+        LocalDateTime start = LocalDateTime.of(date, openingTime);
+        LocalDateTime scheduledEnd = calculateScheduledEnd(date, openingTime, closingTime);
+
+        LocalDateTime now = LocalDateTime.now(zoneId);
+
+        if (now.isBefore(start)) {
+            return start;
+        }
+
+        if (!now.isBefore(start) && now.isBefore(scheduledEnd)) {
+            return now;
+        }
+
+        return scheduledEnd;
     }
 
     private List<OccupancyHistoryPointDTO> buildOneDayPoints(Long parkId, SpotType type, LocalDate date,
                                                              LocalTime openingTime, LocalTime closingTime, ZoneId zoneId) {
         LocalDateTime start = LocalDateTime.of(date, openingTime);
-        LocalDateTime end = calculateEffectiveEnd(date, closingTime, zoneId);
+        LocalDateTime end = calculateEffectiveEnd(date, openingTime, closingTime, zoneId);
 
-        if (end.isBefore(start)) {
+        if (!end.isAfter(start)) {
             return Collections.emptyList();
         }
 
-        List<Instant> instants = buildInstants(start, end, zoneId, Duration.ofHours(1));
+        List<Instant> instants = buildInstants(start, end, zoneId, Duration.ofMinutes(30));
 
         if (instants.isEmpty()) {
             return Collections.emptyList();
@@ -120,84 +156,84 @@ public class OccupancyHistoryService {
         return calculatePointsAtInstants(events, instants);
     }
 
-    private List<OccupancyHistoryPointDTO> buildWeekPoints(Long parkId, SpotType type, LocalDate startDate,
-                                                           LocalDate endDate, LocalTime openingTime, LocalTime closingTime, ZoneId zoneId) {
+    private List<OccupancyHistoryPointDTO> buildWeekPoints(
+            Long parkId,
+            SpotType type,
+            LocalDate startDate,
+            LocalDate endDate,
+            LocalTime openingTime,
+            LocalTime closingTime,
+            ZoneId zoneId
+    ) {
         List<OccupancyHistoryPointDTO> points = new ArrayList<>();
 
-        LocalDateTime globalEnd = calculateEffectiveEnd(endDate, closingTime, zoneId);
+        LocalDateTime globalEnd = calculateEffectiveEnd(endDate, openingTime, closingTime, zoneId);
         List<OccupancyEvent> events = fetchEventsUntil(parkId, type, globalEnd.atZone(zoneId).toInstant());
 
         for (LocalDate date = startDate; !date.isAfter(endDate); date = date.plusDays(1)) {
             LocalDateTime dayStart = LocalDateTime.of(date, openingTime);
-            LocalDateTime dayEnd = calculateEffectiveEnd(date, closingTime, zoneId);
+            LocalDateTime dayEnd = calculateEffectiveEnd(date, openingTime, closingTime, zoneId);
 
-            if (dayEnd.isBefore(dayStart)) {
+            if (!dayEnd.isAfter(dayStart)) {
                 continue;
             }
 
-            long totalMinutes = Duration.between(dayStart, dayEnd).toMinutes();
-            if (totalMinutes <= 0) {
-                continue;
-            }
-
-            LocalDateTime middle = dayStart.plusMinutes(totalMinutes / 2);
-
-            long firstHalfAverage = calculateTimeWeightedAverage(
-                events,
-                dayStart.atZone(zoneId).toInstant(),
-                middle.atZone(zoneId).toInstant()
-            );
-
-            long secondHalfAverage = calculateTimeWeightedAverage(
-                events,
-                middle.atZone(zoneId).toInstant(),
-                dayEnd.atZone(zoneId).toInstant()
-            );
-
-            LocalDateTime firstHalfMiddle = dayStart.plusMinutes(totalMinutes / 4);
-            LocalDateTime secondHalfMiddle = middle.plusMinutes(totalMinutes / 4);
-
-            points.add(new OccupancyHistoryPointDTO(firstHalfMiddle.atZone(zoneId).toInstant(), firstHalfAverage));
-            points.add(new OccupancyHistoryPointDTO(secondHalfMiddle.atZone(zoneId).toInstant(), secondHalfAverage));
+            points.addAll(buildAverageBlocksForDay(
+                    events,
+                    dayStart,
+                    dayEnd,
+                    zoneId,
+                    5
+            ));
         }
 
         return points;
     }
 
-    private List<OccupancyHistoryPointDTO> buildMonthPoints(Long parkId, SpotType type, LocalDate startDate,
-                                                            LocalDate endDate, LocalTime openingTime, LocalTime closingTime, ZoneId zoneId) {
+    private List<OccupancyHistoryPointDTO> buildMonthPoints(
+            Long parkId,
+            SpotType type,
+            LocalDate startDate,
+            LocalDate endDate,
+            LocalTime openingTime,
+            LocalTime closingTime,
+            ZoneId zoneId
+    ) {
         List<OccupancyHistoryPointDTO> points = new ArrayList<>();
 
-        LocalDateTime globalEnd = calculateEffectiveEnd(endDate, closingTime, zoneId);
+        LocalDateTime globalEnd = calculateEffectiveEnd(endDate, openingTime, closingTime, zoneId);
         List<OccupancyEvent> events = fetchEventsUntil(parkId, type, globalEnd.atZone(zoneId).toInstant());
 
         for (LocalDate date = startDate; !date.isAfter(endDate); date = date.plusDays(1)) {
             LocalDateTime dayStart = LocalDateTime.of(date, openingTime);
-            LocalDateTime dayEnd = calculateEffectiveEnd(date, closingTime, zoneId);
+            LocalDateTime dayEnd = calculateEffectiveEnd(date, openingTime, closingTime, zoneId);
 
-            if (dayEnd.isBefore(dayStart)) {
+            if (!dayEnd.isAfter(dayStart)) {
                 continue;
             }
 
-            List<Instant> instants = buildInstants(dayStart, dayEnd, zoneId, Duration.ofHours(2));
-            if (instants.isEmpty()) {
-                continue;
-            }
-
-            long totalMinutes = Duration.between(dayStart, dayEnd).toMinutes();
-            if (totalMinutes <= 0) {
-                continue;
-            }
-
-            long dailyAverage = calculateTimeWeightedAverage(
-                events,
-                dayStart.atZone(zoneId).toInstant(),
-                dayEnd.atZone(zoneId).toInstant()
+            long average = calculateTimeWeightedAverage(
+                    events,
+                    dayStart.atZone(zoneId).toInstant(),
+                    dayEnd.atZone(zoneId).toInstant()
             );
 
-            LocalDateTime middleDay = dayStart.plusMinutes(totalMinutes / 2);
+            LocalDateTime pointTime;
 
-            points.add(new OccupancyHistoryPointDTO(middleDay.atZone(zoneId).toInstant(), dailyAverage));
+            if (date.isEqual(startDate)) {
+                pointTime = dayStart;
+            } else if (date.isEqual(endDate)) {
+                pointTime = dayEnd;
+            } else {
+                pointTime = dayStart.plusSeconds(
+                        Duration.between(dayStart, dayEnd).getSeconds() / 2
+                );
+            }
+
+            points.add(new OccupancyHistoryPointDTO(
+                    pointTime.atZone(zoneId).toInstant(),
+                    average
+            ));
         }
 
         return points;
@@ -234,6 +270,20 @@ public class OccupancyHistoryService {
         return points;
     }
 
+    
+    private long calculateOccupiedAtInstant(List<OccupancyEvent> events, Instant instant) {
+        Map<Long, Boolean> lastStateBySpot = new HashMap<>();
+
+        for (OccupancyEvent event : events) {
+            if (event.getTime().isAfter(instant)) {
+                break;
+            }
+            lastStateBySpot.put(event.getParkingSpotId(), event.getOccupied());
+        }
+
+        return countOccupied(lastStateBySpot);
+    }
+
     private long calculateTimeWeightedAverage(
             List<OccupancyEvent> events,
             Instant start,
@@ -249,6 +299,7 @@ public class OccupancyHistoryService {
             if (!event.getTime().isBefore(start)) {
                 break;
             }
+
             stateBySpot.put(event.getParkingSpotId(), event.getOccupied());
         }
 
@@ -281,20 +332,56 @@ public class OccupancyHistoryService {
 
         long totalSeconds = Duration.between(start, end).getSeconds();
 
-       return Math.round((double) weightedSumSeconds / totalSeconds);
+        return Math.round((double) weightedSumSeconds / totalSeconds);
     }
 
-    private long calculateOccupiedAtInstant(List<OccupancyEvent> events, Instant instant) {
-        Map<Long, Boolean> lastStateBySpot = new HashMap<>();
+    private List<OccupancyHistoryPointDTO> buildAverageBlocksForDay(
+            List<OccupancyEvent> events,
+            LocalDateTime dayStart,
+            LocalDateTime dayEnd,
+            ZoneId zoneId,
+            int numberOfBlocks
+    ) {
+        List<OccupancyHistoryPointDTO> points = new ArrayList<>();
 
-        for (OccupancyEvent event : events) {
-            if (event.getTime().isAfter(instant)) {
-                break;
-            }
-            lastStateBySpot.put(event.getParkingSpotId(), event.getOccupied());
+        if (!dayEnd.isAfter(dayStart) || numberOfBlocks <= 0) {
+            return points;
         }
 
-        return countOccupied(lastStateBySpot);
+        long totalSeconds = Duration.between(dayStart, dayEnd).getSeconds();
+
+        for (int i = 0; i < numberOfBlocks; i++) {
+            long blockStartOffset = Math.round((double) totalSeconds * i / numberOfBlocks);
+            long blockEndOffset = Math.round((double) totalSeconds * (i + 1) / numberOfBlocks);
+
+            LocalDateTime blockStart = dayStart.plusSeconds(blockStartOffset);
+            LocalDateTime blockEnd = dayStart.plusSeconds(blockEndOffset);
+
+            long average = calculateTimeWeightedAverage(
+                    events,
+                    blockStart.atZone(zoneId).toInstant(),
+                    blockEnd.atZone(zoneId).toInstant()
+            );
+
+            LocalDateTime pointTime;
+
+            if (i == 0) {
+                pointTime = dayStart;
+            } else if (i == numberOfBlocks - 1) {
+                pointTime = dayEnd;
+            } else {
+                pointTime = blockStart.plusSeconds(
+                        Duration.between(blockStart, blockEnd).getSeconds() / 2
+                );
+            }
+
+            points.add(new OccupancyHistoryPointDTO(
+                    pointTime.atZone(zoneId).toInstant(),
+                    average
+            ));
+        }
+
+        return points;
     }
 
     public CurrentOccupancyDTO getCurrentOccupancy(Long parkId) {

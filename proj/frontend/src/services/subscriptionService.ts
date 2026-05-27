@@ -11,11 +11,7 @@ export async function subscribeToSpot(
   spotId: number
 ): Promise<SubscriptionResponseDTO> {
   try {
-    const response = await api.post<SubscriptionResponseDTO>(
-      `/client/subscribe/spot/${spotId}`,
-      {},
-      { withCredentials: true }
-    );
+    const response = await api.post<SubscriptionResponseDTO>(`/client/subscribe/spot/${spotId}`);
 
     return response.data;
   } catch (error) {
@@ -27,11 +23,7 @@ export async function subscribeToPark(
   parkId: number
 ): Promise<SubscriptionResponseDTO> {
   try {
-    const response = await api.post<SubscriptionResponseDTO>(
-      `/client/subscribe/park/${parkId}`,
-      {},
-      { withCredentials: true }
-    );
+    const response = await api.post<SubscriptionResponseDTO>(`/client/subscribe/park/${parkId}` );
 
     return response.data;
   } catch (error) {
@@ -43,10 +35,7 @@ export async function getAvailableSubscriptionSpots(
   parkId: number
 ): Promise<SubscriptionSpotDTO[]> {
   try {
-    const response = await api.get<SubscriptionSpotDTO[]>(
-      `/client/parks/${parkId}/subscription-spots`,
-      { withCredentials: true }
-    );
+    const response = await api.get<SubscriptionSpotDTO[]>(`/client/parks/${parkId}/subscription-spots`);
 
     return response.data;
   } catch (error) {
@@ -56,10 +45,7 @@ export async function getAvailableSubscriptionSpots(
 
 export async function getClientSubscriptions(): Promise<SubscriptionResponseDTO[]> {
   try {
-    const response = await api.get<SubscriptionResponseDTO[]>(
-      "/client/subscription",
-      { withCredentials: true }
-    );
+    const response = await api.get<SubscriptionResponseDTO[]>("/client/subscription");
 
     return response.data;
   } catch (error) {
@@ -69,10 +55,7 @@ export async function getClientSubscriptions(): Promise<SubscriptionResponseDTO[
 
 export async function getManagerSubscriptions(): Promise<SubscriptionResponseDTO[]> {
   try {
-    const response = await api.get<SubscriptionResponseDTO[]>(
-      "/gestor/park/subscription",
-      { withCredentials: true }
-    );
+    const response = await api.get<SubscriptionResponseDTO[]>("/gestor/park/subscription");
 
     return response.data;
   } catch (error) {
@@ -82,9 +65,7 @@ export async function getManagerSubscriptions(): Promise<SubscriptionResponseDTO
 
 export async function cancelSubscription(subId: number): Promise<void> {
   try {
-    await api.delete(`/user/remove/subscription/${subId}`, {
-      withCredentials: true,
-    });
+    await api.delete(`/user/remove/subscription/${subId}`);
   } catch (error) {
     handleApiError(error, "Erro ao cancelar subscrição.");
   }
@@ -92,9 +73,7 @@ export async function cancelSubscription(subId: number): Promise<void> {
 
 export async function cancelManagerParkSubscriptions(): Promise<void> {
   try {
-    await api.delete("/gestor/park/subscriptions", {
-      withCredentials: true,
-    });
+    await api.delete("/gestor/park/subscriptions");
   } catch (error) {
     handleApiError(error, "Erro ao cancelar subscrições do parque.");
   }
@@ -102,9 +81,7 @@ export async function cancelManagerParkSubscriptions(): Promise<void> {
 
 export async function getManagerParkInfo(): Promise<ParkFullInfoDTO> {
   try {
-    const response = await api.get<ParkFullInfoDTO>("/gestor/park", {
-      withCredentials: true,
-    });
+    const response = await api.get<ParkFullInfoDTO>("/gestor/park");
 
     return response.data;
   } catch (error) {
@@ -116,9 +93,7 @@ export async function updateManagerParkSubscriptionPrice(
   data: UpdateParkSubscriptionPriceDTO
 ): Promise<void> {
   try {
-    await api.patch("/gestor/park", data, {
-      withCredentials: true,
-    });
+    await api.patch("/gestor/park", data);
   } catch (error) {
     handleApiError(error, "Erro ao atualizar preço da subscrição.");
   }

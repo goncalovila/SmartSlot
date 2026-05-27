@@ -83,9 +83,8 @@ public class OccupancyService {
     }
 
     /*
-     * MANAGER-FACING DASHBOARD: Shows occupancy stats with ALL spots (including
-     * BOOKED)
-     * OCCUPIED/ALL SLOTS
+     * MANAGER-FACING DASHBOARD: Shows occupancy stats for ACTIVE spots per type,
+     * plus a dedicated BOOKED card and inactive counts per type.
      */
     public OccupancyDashboardDTO getParkOccupancyByIdDetailed(Long id) {
         return parkRepository.findById(id).map(park -> {
@@ -96,21 +95,25 @@ public class OccupancyService {
             dto.setAddress(park.getAddress());
 
             dto.setStandard(new SpotTypeStats(
-                    // active slots (active slots represent slots that aren't booked and can be used
-                    // for general parking)
-                    spotRepository.countSpotsByIdAndType(park.getId(), SpotType.STANDARD),
-                    // occupied
-                    spotRepository.countOccupiedByParkIdAndType(park.getId(), SpotType.STANDARD)));
+                    spotRepository.countByParkIdAndTypeAndState(park.getId(), SpotType.STANDARD, SpotState.ACTIVE),
+                    spotRepository.countOccupiedByParkIdAndType(park.getId(), SpotType.STANDARD),
+                    spotRepository.countByParkIdAndTypeAndState(park.getId(), SpotType.STANDARD, SpotState.INACTIVE)));
 
             dto.setElectric(new SpotTypeStats(
-                    spotRepository.countSpotsByIdAndType(park.getId(), SpotType.ELECTRIC),
-                    spotRepository.countOccupiedByParkIdAndType(park.getId(), SpotType.ELECTRIC)));
+                    spotRepository.countByParkIdAndTypeAndState(park.getId(), SpotType.ELECTRIC, SpotState.ACTIVE),
+                    spotRepository.countOccupiedByParkIdAndType(park.getId(), SpotType.ELECTRIC),
+                    spotRepository.countByParkIdAndTypeAndState(park.getId(), SpotType.ELECTRIC, SpotState.INACTIVE)));
+
             dto.setReducedMobility(new SpotTypeStats(
-                    spotRepository.countSpotsByIdAndType(park.getId(), SpotType.REDUCED_MOBILITY),
-                    spotRepository.countOccupiedByParkIdAndType(park.getId(), SpotType.REDUCED_MOBILITY)));
+                    spotRepository.countByParkIdAndTypeAndState(park.getId(), SpotType.REDUCED_MOBILITY, SpotState.ACTIVE),
+                    spotRepository.countOccupiedByParkIdAndType(park.getId(), SpotType.REDUCED_MOBILITY),
+                    spotRepository.countByParkIdAndTypeAndState(park.getId(), SpotType.REDUCED_MOBILITY, SpotState.INACTIVE)));
+
             dto.setMoto(new SpotTypeStats(
-                    spotRepository.countSpotsByIdAndType(park.getId(), SpotType.MOTO),
-                    spotRepository.countOccupiedByParkIdAndType(park.getId(), SpotType.MOTO)));
+                    spotRepository.countByParkIdAndTypeAndState(park.getId(), SpotType.MOTO, SpotState.ACTIVE),
+                    spotRepository.countOccupiedByParkIdAndType(park.getId(), SpotType.MOTO),
+                    spotRepository.countByParkIdAndTypeAndState(park.getId(), SpotType.MOTO, SpotState.INACTIVE)));
+
             dto.setBooked(new SpotTypeStats(
                     spotRepository.countByParkIdAndState(park.getId(), SpotState.BOOKED),
                     spotRepository.countOccupiedByParkIdAndState(park.getId(), SpotState.BOOKED)));

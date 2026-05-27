@@ -1,6 +1,5 @@
 package ua.ies.smartslot.dto;
 
-import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -18,11 +17,26 @@ public class OccupancyDashboardDTO {
 
     @Getter
     @Setter
-    @AllArgsConstructor
     public static class SpotTypeStats {
         // esta classe encapsula o numero de lugares ocupados/lugares totais de cada tipo de lugar (Spot_Type)
         private long activeCount;
         private long occupied;
+        private long inactiveCount;
+
+        // Client-facing constructor: inactiveCount not relevant
+        public SpotTypeStats(long activeCount, long occupied) {
+            this.activeCount = activeCount;
+            this.occupied = occupied;
+            this.inactiveCount = 0;
+        }
+
+        // Manager-facing constructor: includes inactive spot count per type
+        public SpotTypeStats(long activeCount, long occupied, long inactiveCount) {
+            this.activeCount = activeCount;
+            this.occupied = occupied;
+            this.inactiveCount = inactiveCount;
+        }
+
         // this method is serialized as the attribute 'available: true/false'
         // this way, the frontend doesn't need to calculate it to know whether to display 'Disponível' or 'Cheio'
         public boolean isAvailable() {

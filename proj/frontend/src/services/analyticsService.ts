@@ -62,7 +62,6 @@ export async function getOccupancyHistory(
   try {
     const response = await api.get("/gestor/parks/occupancy-history", {
       params,
-      withCredentials: true,
     });
 
     return response.data;
@@ -99,9 +98,7 @@ export async function getCurrentOccupancy(
 
 export async function getDetailedDashboardSummary() {
   try {
-    const response = await api.get("/gestor/parks/history-dashboard/summary", {
-      withCredentials: true,
-    });
+    const response = await api.get("/gestor/parks/history-dashboard/summary");
 
     return response.data;
   } catch (error) {
@@ -112,9 +109,7 @@ export async function getDetailedDashboardSummary() {
 
 export async function getPeakTimes() {
   try {
-    const response = await api.get("/gestor/parks/peak-times", {
-      withCredentials: true,
-    });
+    const response = await api.get("/gestor/parks/peak-times");
 
     return response.data;
   } catch (error) {
@@ -125,9 +120,7 @@ export async function getPeakTimes() {
 
 export async function getMaxOccupancy() {
   try {
-    const response = await api.get("/gestor/parks/occupancy/max", {
-      withCredentials: true,
-    });
+    const response = await api.get("/gestor/parks/occupancy/max");
 
     return response.data;
   } catch (error) {
@@ -149,7 +142,6 @@ export async function getMaxOccupancyRecords(type: SpotType | null = null) {
   try {
     const response = await api.get("/gestor/parks/occupancy/max/records", {
       params,
-      withCredentials: true,
     });
 
     return response.data;
@@ -160,3 +152,14 @@ export async function getMaxOccupancyRecords(type: SpotType | null = null) {
     );
   }
 }
+
+export async function getAvailableSpots() {
+  try {
+    const response = await api.get("/gestor/parks/available/spots/type");
+
+    return response.data;
+  } catch (error) {
+    handleApiError(error, "Erro ao obter tipos de lugares do parque");
+  }
+}
+

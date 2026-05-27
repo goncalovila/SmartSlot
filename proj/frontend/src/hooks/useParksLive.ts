@@ -1,10 +1,17 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Client } from "@stomp/stompjs";
 import SockJS from "sockjs-client";
-import type { OccupancySummaryDTO, OccupancyDashboardDTO } from "../types/occupancy";
+import type { OccupancySummaryDTO, OccupancyDashboardDTO, SpotType } from "../types/occupancy";
 
-function toSummary(dto: OccupancyDashboardDTO): OccupancySummaryDTO {
-    const types = [dto.standard, dto.electric, dto.reducedMobility, dto.moto];
+const FILTER_KEY: Partial<Record<SpotType, keyof Pick<OccupancyDashboardDTO, "standard" | "electric" | "reducedMobility" | "moto">>> = {
+    ELECTRIC: "electric",
+    REDUCED_MOBILITY: "reducedMobility",
+    MOTO: "moto",
+};
+
+export function toSummary(dto: OccupancyDashboardDTO, filter: SpotType | null): OccupancySummaryDTO {
+    const key = filter ? FILTER_KEY[filter] : null;
+    const types = key ? [dto[key]] : [dto.standard, dto.electric, dto.reducedMobility, dto.moto];
     const activeCount = types.reduce((s, t) => s + (t?.activeCount ?? 0), 0);
     const available = types.reduce((s, t) => s + (t?.availableCount ?? 0), 0);
     return {
@@ -17,14 +24,18 @@ function toSummary(dto: OccupancyDashboardDTO): OccupancySummaryDTO {
     };
 }
 
-export function useParksLive(initial: OccupancySummaryDTO[]): OccupancySummaryDTO[] {
-    const [parks, setParks] = useState<OccupancySummaryDTO[]>(initial);
+export function useParksLive(initial: OccupancySummaryDTO[], filter: SpotType | null): OccupancySummaryDTO[] {
+    const [overrides, setOverrides] = useState<Record<number, OccupancySummaryDTO>>({});
+    // Ref so the WS callback always reads the current filter without re-subscribing.
+    const filterRef = useRef(filter);
 
     const parkIdsKey = initial.map(p => p.id).join(",");
 
+    useEffect(() => { filterRef.current = filter; }, [filter]);
+
     useEffect(() => {
-        setParks(initial);
-    }, [parkIdsKey]);
+        setOverrides({});
+    }, [parkIdsKey, filter]);
 
     useEffect(() => {
         if (initial.length === 0) return;
@@ -36,8 +47,8 @@ export function useParksLive(initial: OccupancySummaryDTO[]): OccupancySummaryDT
             onConnect: () => {
                 initial.forEach(park => {
                     client.subscribe(`/topic/occupancy/${park.id}`, (msg) => {
-                        const dto: OccupancyDashboardDTO = JSON.parse(msg.body);
-                        setParks(prev => prev.map(p => p.id === dto.id ? toSummary(dto) : p));
+                        const dto: OccupancyDashboardDTO = JSON.parse(msg.body) as OccupancyDashboardDTO;
+                        setOverrides(prev => ({ ...prev, [dto.id]: toSummary(dto, filterRef.current) }));
                     });
                 });
             },
@@ -47,5 +58,5 @@ export function useParksLive(initial: OccupancySummaryDTO[]): OccupancySummaryDT
         return () => { client.deactivate(); };
     }, [parkIdsKey]);
 
-    return parks;
+    return initial.map(p => overrides[p.id] ?? p);
 }

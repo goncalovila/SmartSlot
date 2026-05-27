@@ -51,7 +51,7 @@ function buildSpots(section: ParkingSection): CreateParkingSpotDTO[] {
 
   for (let spotNumber = section.startSpot; spotNumber <= section.endSpot; spotNumber++) {
     spots.push({
-      name: `${section.name}${spotNumber}`,
+      name: `${section.name}-${String(spotNumber).padStart(2, "0")}`,
       type: getSpotType(spotNumber, section),
       bookable: isSpotBookable(spotNumber, section),
     });
@@ -86,7 +86,7 @@ export default function CreateManagerParkingPage() {
         visibility: data.parking.visibility,
 
         floors: data.parking.floors.map((floor) => ({
-          name: `Piso ${floor.floorNumber}`,
+          name: `Piso ${floor.name}`,
 
           sections: floor.sections.map((section) => ({
             name: section.name,

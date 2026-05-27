@@ -18,7 +18,7 @@ export type SpotRange = {
 };
 
 export type ParkingFloor = {
-  floorNumber: number;
+  name: string;
   sections: ParkingSection[];
 };
 

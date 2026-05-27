@@ -10,12 +10,14 @@ import ua.ies.smartslot.exception.BusinessLogicException;
 import ua.ies.smartslot.exception.NotImplementedException;
 import ua.ies.smartslot.exception.ResourceNotFoundException;
 import ua.ies.smartslot.model.ParkingSpot;
+import ua.ies.smartslot.publisher.ParkingStructureEventPublisher;
 import ua.ies.smartslot.repository.SpotRepository;
 
 @Service
 @AllArgsConstructor
 public class SpotManagementService {
     private final SpotRepository spotRepository;
+    private final ParkingStructureEventPublisher parkingStructureEventPublisher;
 
     private ParkingSpot getParkingSpotBySpotId(Long spotId) {
         return spotRepository.findById(spotId)
@@ -41,9 +43,11 @@ public class SpotManagementService {
 
         if (state == SpotState.INACTIVE) {
             spot.setLicensePlate(null);
+            spot.setOccupied(false);
         }
         spot.setState(state);
         spotRepository.save(spot);
+        parkingStructureEventPublisher.publishStructureChanged(spot.getSection().getFloor().getPark().getId());
     }
 
     public void updateSpotTypeById(Long spotId, SpotType type, Long managerId) {

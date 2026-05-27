@@ -8,6 +8,7 @@ import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.AllArgsConstructor;
 import ua.ies.smartslot.dto.UserResponseDTO;
@@ -35,6 +36,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 @RestController
 @AllArgsConstructor
 @Tag(name = "User", description = "Endpoints de gestão de utilizadores e veículos do cliente")
+@SecurityRequirement(name = "bearerAuth")
 public class UserController {
 
     private final UserService userService;
@@ -58,6 +60,7 @@ public class UserController {
         @ApiResponse(responseCode = "200", description = "Perfil do utilizador atualizado com sucesso", content = @Content(mediaType = "application/json", schema = @Schema(implementation = UserResponseDTO.class))),
         @ApiResponse(responseCode = "401", description = "Sem autenticação"),
         @ApiResponse(responseCode = "403", description = "Utilizador sem premissão"),
+        @ApiResponse(responseCode = "409", description = "Email já utilizado"),
         @ApiResponse(responseCode = "500", description = "Erro interno do servidor", content = @Content)
     })
     public ResponseEntity<UserResponseDTO> updateUserProfile(@AuthenticationPrincipal CustomUserDetails principal, @RequestBody UpdateUserDTO userDTO){
