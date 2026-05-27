@@ -415,7 +415,7 @@ public class ParkManagementService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Cliente nao encontrado com email: " + clientEmail));
 
         if(client.getRole() != Role.CLIENT){
-                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Utilizador não é um Cliente");
+                throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Cliente nao encontrado com email: " + clientEmail);
         }
 
         park.addAuthorizedClient(client);
