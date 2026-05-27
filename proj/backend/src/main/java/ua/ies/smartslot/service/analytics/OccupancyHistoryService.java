@@ -100,30 +100,52 @@ public class OccupancyHistoryService {
         return new SendOccupancyHistoryDTO(type, totalSpots, points, isLive, park.getOpenTime(), park.getClosureTime());
     }
 
-    /**
-     * Calculates the effective end datetime for a given date.
-     * If the date is today, returns the earlier of now or closingTime.
-     * Otherwise, returns the closingTime for that date.
-     */
-    private LocalDateTime calculateEffectiveEnd(LocalDate date, LocalTime closingTime, ZoneId zoneId) {
-        LocalDateTime closingDateTime = LocalDateTime.of(date, closingTime);
-        if (date.isEqual(LocalDate.now(zoneId))) {
-            LocalDateTime now = LocalDateTime.now(zoneId);
-            return now.isBefore(closingDateTime) ? now : closingDateTime;
+    private LocalDateTime calculateScheduledEnd(
+            LocalDate date,
+            LocalTime openingTime,
+            LocalTime closingTime
+    ) {
+        LocalDateTime end = LocalDateTime.of(date, closingTime);
+
+        if (!closingTime.isAfter(openingTime)) {
+            end = end.plusDays(1);
         }
-        return closingDateTime;
+
+        return end;
+    }
+
+    private LocalDateTime calculateEffectiveEnd(
+            LocalDate date,
+            LocalTime openingTime,
+            LocalTime closingTime,
+            ZoneId zoneId
+    ) {
+        LocalDateTime start = LocalDateTime.of(date, openingTime);
+        LocalDateTime scheduledEnd = calculateScheduledEnd(date, openingTime, closingTime);
+
+        LocalDateTime now = LocalDateTime.now(zoneId);
+
+        if (now.isBefore(start)) {
+            return start;
+        }
+
+        if (!now.isBefore(start) && now.isBefore(scheduledEnd)) {
+            return now;
+        }
+
+        return scheduledEnd;
     }
 
     private List<OccupancyHistoryPointDTO> buildOneDayPoints(Long parkId, SpotType type, LocalDate date,
                                                              LocalTime openingTime, LocalTime closingTime, ZoneId zoneId) {
         LocalDateTime start = LocalDateTime.of(date, openingTime);
-        LocalDateTime end = calculateEffectiveEnd(date, closingTime, zoneId);
+        LocalDateTime end = calculateEffectiveEnd(date, openingTime, closingTime, zoneId);
 
-        if (end.isBefore(start)) {
+        if (!end.isAfter(start)) {
             return Collections.emptyList();
         }
 
-        List<Instant> instants = buildInstants(start, end, zoneId, Duration.ofHours(1));
+        List<Instant> instants = buildInstants(start, end, zoneId, Duration.ofMinutes(30));
 
         if (instants.isEmpty()) {
             return Collections.emptyList();
@@ -145,17 +167,12 @@ public class OccupancyHistoryService {
     ) {
         List<OccupancyHistoryPointDTO> points = new ArrayList<>();
 
-        LocalDateTime globalEnd = calculateEffectiveEnd(endDate, closingTime, zoneId);
-
-        List<OccupancyEvent> events = fetchEventsUntil(
-                parkId,
-                type,
-                globalEnd.atZone(zoneId).toInstant()
-        );
+        LocalDateTime globalEnd = calculateEffectiveEnd(endDate, openingTime, closingTime, zoneId);
+        List<OccupancyEvent> events = fetchEventsUntil(parkId, type, globalEnd.atZone(zoneId).toInstant());
 
         for (LocalDate date = startDate; !date.isAfter(endDate); date = date.plusDays(1)) {
             LocalDateTime dayStart = LocalDateTime.of(date, openingTime);
-            LocalDateTime dayEnd = calculateEffectiveEnd(date, closingTime, zoneId);
+            LocalDateTime dayEnd = calculateEffectiveEnd(date, openingTime, closingTime, zoneId);
 
             if (!dayEnd.isAfter(dayStart)) {
                 continue;
@@ -184,17 +201,12 @@ public class OccupancyHistoryService {
     ) {
         List<OccupancyHistoryPointDTO> points = new ArrayList<>();
 
-        LocalDateTime globalEnd = calculateEffectiveEnd(endDate, closingTime, zoneId);
-
-        List<OccupancyEvent> events = fetchEventsUntil(
-                parkId,
-                type,
-                globalEnd.atZone(zoneId).toInstant()
-        );
+        LocalDateTime globalEnd = calculateEffectiveEnd(endDate, openingTime, closingTime, zoneId);
+        List<OccupancyEvent> events = fetchEventsUntil(parkId, type, globalEnd.atZone(zoneId).toInstant());
 
         for (LocalDate date = startDate; !date.isAfter(endDate); date = date.plusDays(1)) {
             LocalDateTime dayStart = LocalDateTime.of(date, openingTime);
-            LocalDateTime dayEnd = calculateEffectiveEnd(date, closingTime, zoneId);
+            LocalDateTime dayEnd = calculateEffectiveEnd(date, openingTime, closingTime, zoneId);
 
             if (!dayEnd.isAfter(dayStart)) {
                 continue;

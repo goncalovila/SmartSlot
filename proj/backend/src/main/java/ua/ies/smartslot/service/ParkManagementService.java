@@ -5,6 +5,8 @@ import lombok.AllArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.web.server.ResponseStatusException;
 
 import ua.ies.smartslot.dto.*;
@@ -17,6 +19,7 @@ import ua.ies.smartslot.model.Park;
 import ua.ies.smartslot.model.ParkingSpot;
 import ua.ies.smartslot.model.Section;
 import ua.ies.smartslot.model.User;
+import ua.ies.smartslot.publisher.ParkingStructureEventPublisher;
 import ua.ies.smartslot.repository.ParkRepository;
 import ua.ies.smartslot.repository.SectionRepository;
 import ua.ies.smartslot.repository.SpotRepository;
@@ -27,7 +30,6 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -41,6 +43,7 @@ public class ParkManagementService {
     private final FloorRepository floorRepository;
     private final UserService userService;
     private final UserRepository userRepository;
+    private final ParkingStructureEventPublisher parkingStructureEventPublisher;
 
     @Transactional
     public void savePark(CreateParkDTO parkDTO, User manager) {
@@ -66,6 +69,8 @@ public class ParkManagementService {
         userRepository.save(manager);
         
         parkRepository.save(park);
+
+        publishFullStructureChangedAfterCommit();
     }
 
     private static String normalizeName(String name) {
@@ -226,7 +231,8 @@ public class ParkManagementService {
             park.setVisibility(dto.getVisibility());
         }
 
-    parkRepository.save(park);
+        parkRepository.save(park);
+        publishStructureChangedAfterCommit(park.getId());
         return new ParkResponseDTO(park.getId(), park.getName(), park.getAddress(), park.getOpenTime(), park.getClosureTime(), park.getManager().getEmail(), park.getSubscriptionValue(), park.getVisibility());
     }
 
@@ -236,6 +242,7 @@ public class ParkManagementService {
         Long manager_id= park.getManager().getId();
         parkRepository.deleteById(id);
         userService.deleteUser(manager_id);
+        publishFullStructureChangedAfterCommit();
     }
 
     @Transactional(readOnly = true)
@@ -290,6 +297,7 @@ public class ParkManagementService {
         validateSectionNamesInNewFloor(dto.getSections());
         Floor floor = buildFloor(dto, park);
         park.addFloor(floor);
+        publishStructureChangedAfterCommit(parkId);
         return convertFloorToDto(floorRepository.save(floor));
     }
 
@@ -305,6 +313,7 @@ public class ParkManagementService {
         }
         validateUpdatedFloorName(floor.getPark(), id, floorDTO.getName());
         floor.setName(floorDTO.getName().trim());
+        publishStructureChangedAfterCommit(parkId);
         return convertFloorToDto(floorRepository.save(floor));
     }
 
@@ -314,8 +323,8 @@ public class ParkManagementService {
         if(floor == null){
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Piso não encontrado");
         }
-
         floorRepository.deleteById(id);
+        publishStructureChangedAfterCommit(parkId);
     }
 
     //Gestão de Secções
@@ -329,6 +338,7 @@ public class ParkManagementService {
         validateNewSectionName(floor, dto.getName());
         Section section = buildSection(dto, floor);
         floor.addSection(section);
+        publishStructureChangedAfterCommit(parkId);
         return convertSectionToDto(sectionRepository.save(section));
     }
 
@@ -350,6 +360,8 @@ public class ParkManagementService {
         section.setName(newName);
         renameSectionSpots(section, oldName, newName);
 
+        publishStructureChangedAfterCommit(parkId);
+
         return convertSectionToDto(sectionRepository.save(section));
     }
 
@@ -360,6 +372,7 @@ public class ParkManagementService {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Secção não encontrado");
         }
         sectionRepository.deleteById(id);
+        publishStructureChangedAfterCommit(parkId);
     }
 
     //Gestão de Lugares
@@ -378,6 +391,7 @@ public class ParkManagementService {
             section.addSpot(spot);
             spotsCreated.add(convertSpotToDto(spotRepository.save(spot)));
         }
+        publishStructureChangedAfterCommit(parkId);
         return spotsCreated;
     }
 
@@ -388,6 +402,7 @@ public class ParkManagementService {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Lugar não encontrado");
         }
         spotRepository.deleteById(id);
+        publishStructureChangedAfterCommit(parkId);
     }
 
     public VisibilityResponseDTO updateVisibility(Long parkId, VisibilityRequestDTO request){
@@ -483,7 +498,28 @@ public class ParkManagementService {
                 }).filter(dto -> dto.getActiveCount() > 0).toList();
     }
 
-    // Conversores para DTOs
+    private void publishStructureChangedAfterCommit(Long parkId) {
+        TransactionSynchronizationManager.registerSynchronization(
+                new TransactionSynchronization() {
+                    @Override
+                    public void afterCommit() {
+                        parkingStructureEventPublisher.publishStructureChanged(parkId);
+                    }
+                }
+        );
+    }
+
+    private void publishFullStructureChangedAfterCommit() {
+        TransactionSynchronizationManager.registerSynchronization(
+                new TransactionSynchronization() {
+                    @Override
+                    public void afterCommit() {
+                        parkingStructureEventPublisher.publishStructureChanged();
+                    }
+                }
+        );
+    }
+
 
     private void validateNewFloorName(Park park, String name) {
         validateRequiredName(name, "O nome do piso é obrigatório");

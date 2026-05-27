@@ -7,6 +7,8 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import lombok.RequiredArgsConstructor;
+import ua.ies.smartslot.dto.SensorSpotDTO;
+import ua.ies.smartslot.enums.SpotState;
 import ua.ies.smartslot.repository.SpotRepository;
 
 @RestController
@@ -15,8 +17,17 @@ public class SensorController {
 
     private final SpotRepository spotRepository;
 
-    @GetMapping("/parks/sensor/spot-ids")
-    public ResponseEntity<List<Long>> getAllSpotIds() {
-        return ResponseEntity.ok(spotRepository.findAllIds());
+    @GetMapping("/parks/sensor/spots")
+    public ResponseEntity<List<SensorSpotDTO>> getSensorSpots() {
+        return ResponseEntity.ok(spotRepository.findByState(SpotState.ACTIVE).stream()
+                .map(spot -> new SensorSpotDTO(
+                        spot.getId(),
+                        spot.getSection().getFloor().getPark().getId(),
+                        spot.getSection().getFloor().getPark().getOpenTime(),
+                        spot.getSection().getFloor().getPark().getClosureTime(),
+                        spot.isOccupied(),
+                        spot.getLicensePlate()
+                ))
+                .toList());
     }
 }

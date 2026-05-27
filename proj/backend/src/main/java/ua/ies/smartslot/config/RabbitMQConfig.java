@@ -11,25 +11,36 @@ import org.springframework.context.annotation.Configuration;
 
 @Configuration
 public class RabbitMQConfig {
-    public static final String QUEUE = "occupancy.updates";
-    public static final String EXCHANGE = "occupancy.exchange";
-    public static final String ROUTING_KEY = "occupancy.updates";
+    public static final String OCCUPANCY_QUEUE = "occupancy.updates";
+    public static final String OCCUPANCY_EXCHANGE = "occupancy.exchange";
+    public static final String OCCUPANCY_ROUTING_KEY = "occupancy.updates";
+
+    public static final String PARKING_CONFIG_EXCHANGE = "config.exchange";
+    public static final String PARKING_STRUCTURE_ROUTING_KEY = "structure.changed";
 
     @Bean
-    public Queue queue() {
-        return new Queue(QUEUE, true);
+    public Queue occupancyQueue() {
+        return new Queue(OCCUPANCY_QUEUE, true);
     }
 
     @Bean
-    public TopicExchange exchange() {
-        return new TopicExchange(EXCHANGE);
+    public TopicExchange occupancyExchange() {
+        return new TopicExchange(OCCUPANCY_EXCHANGE, true, false);
     }
 
     @Bean
-    public Binding binding(Queue queue, TopicExchange exchange) {
-        return BindingBuilder.bind(queue).to(exchange).with(ROUTING_KEY);
+    public Binding occupancyBinding() {
+        return BindingBuilder
+                .bind(occupancyQueue())
+                .to(occupancyExchange())
+                .with(OCCUPANCY_ROUTING_KEY);
     }
 
+    @Bean
+    public TopicExchange parkingConfigExchange() {
+        return new TopicExchange(PARKING_CONFIG_EXCHANGE, true, false);
+    }
+    
     @Bean
     public MessageConverter jsonMessageConverter() {
         return new Jackson2JsonMessageConverter();

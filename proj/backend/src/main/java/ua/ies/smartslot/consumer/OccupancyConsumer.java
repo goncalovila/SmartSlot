@@ -29,7 +29,7 @@ public class OccupancyConsumer {
     private final OccupancyService occupancyService;
     private final AbuseDetectionService abuseDetectionService;
 
-    @RabbitListener(queues = RabbitMQConfig.QUEUE)
+    @RabbitListener(queues = RabbitMQConfig.OCCUPANCY_QUEUE)
     @Transactional
     public void consume(SensorEvent event) {
         ParkingSpot spot = spotRepository.findById(event.spotId()).orElse(null);

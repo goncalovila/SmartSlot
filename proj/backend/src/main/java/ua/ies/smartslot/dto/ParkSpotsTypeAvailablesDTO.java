@@ -9,5 +9,5 @@ import ua.ies.smartslot.enums.SpotType;
 @Data
 @AllArgsConstructor
 public class ParkSpotsTypeAvailablesDTO {
-    List<SpotType> spotTypesAvailable;
+    private List<SpotType> spotTypesAvailable;
 }

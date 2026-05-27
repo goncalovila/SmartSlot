@@ -159,7 +159,7 @@ export async function getAvailableSpots() {
 
     return response.data;
   } catch (error) {
-    handleApiError(error, "Erro ao obter dados de ocupação máxima.");
+    handleApiError(error, "Erro ao obter tipos de lugares do parque");
   }
 }
 

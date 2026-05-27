@@ -51,7 +51,7 @@ function buildSpots(section: ParkingSection): CreateParkingSpotDTO[] {
 
   for (let spotNumber = section.startSpot; spotNumber <= section.endSpot; spotNumber++) {
     spots.push({
-      name: `${section.name}${spotNumber}`,
+      name: `${section.name}-${String(spotNumber).padStart(2, "0")}`,
       type: getSpotType(spotNumber, section),
       bookable: isSpotBookable(spotNumber, section),
     });

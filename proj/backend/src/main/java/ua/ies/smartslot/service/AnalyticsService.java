@@ -20,7 +20,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
-import jakarta.persistence.EntityNotFoundException;
 import ua.ies.smartslot.dto.CurrentOccupancyDTO;
 import ua.ies.smartslot.dto.DetailDashboardSummaryDTO;
 import ua.ies.smartslot.dto.ParkSpotsTypeAvailablesDTO;
@@ -80,7 +79,7 @@ public class AnalyticsService {
 
     public ParkSpotsTypeAvailablesDTO getAvailableSpots(Long parkId) {
         Park park = parkRepository.findById(parkId)
-            .orElseThrow(() -> new EntityNotFoundException("Parque não encontrado."));
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Parque não encontrado"));
 
         Set<SpotType> availableTypes = park.getFloors().stream()
             .flatMap(floor -> floor.getSections().stream())

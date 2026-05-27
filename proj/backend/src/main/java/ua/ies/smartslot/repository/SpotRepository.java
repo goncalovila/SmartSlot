@@ -50,5 +50,7 @@ public interface SpotRepository extends JpaRepository<ParkingSpot, Long> {
 
     @Query("SELECT s.id FROM ParkingSpot s")
     List<Long> findAllIds();
+
+    List<ParkingSpot> findByState(SpotState state);
 }
 
