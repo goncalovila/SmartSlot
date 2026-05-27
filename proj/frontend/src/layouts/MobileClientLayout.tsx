@@ -66,10 +66,11 @@ export default function MobileClientLayout({
   }
 
   return (
-    <div className="flex flex-col h-screen bg-bg">
+    <div className="flex flex-col h-[100dvh] bg-bg">
+      <div className="shrink-0 bg-bg" style={{ height: "env(safe-area-inset-top)" }} />
       <MobileTopBar displayName={user?.name} />
 
-      <main className="flex-1 overflow-y-auto">
+      <main className="flex-1 overflow-y-auto overscroll-contain">
         {activeTab === "account" ? (
           <MobileAccountTab user={user} onLogout={onLogout} />
         ) : activeTab === "subscriptions" ? (
@@ -110,10 +111,7 @@ export default function MobileClientLayout({
         )}
       </main>
 
-      <nav
-        className="border-t border-border bg-surface shrink-0"
-        style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
-      >
+      <nav className="border-t border-border bg-surface shrink-0">
         <div className="flex">
           <BottomTabButton
             active={activeTab === "parks"}
@@ -136,6 +134,7 @@ export default function MobileClientLayout({
             label="Conta"
           />
         </div>
+        <div style={{ height: "env(safe-area-inset-bottom)" }} />
       </nav>
     </div>
   );

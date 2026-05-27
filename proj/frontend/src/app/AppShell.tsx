@@ -139,6 +139,44 @@ function MobileLoginPage({ onSuccess }: { onSuccess: () => void }) {
 export default function AppShell() {
   const [appState, setAppState] = useState<AppState>({ status: "loading" });
 
+  useEffect(() => {
+    let startY = 0;
+
+    const onTouchStart = (e: TouchEvent) => {
+      startY = e.touches[0]?.clientY ?? 0;
+    };
+
+    const preventBounce = (e: TouchEvent) => {
+      const target = e.target as Element | null;
+      const mainEl = target?.closest("main");
+
+      // Outside main (topbar, bottombar) — always block
+      if (!mainEl) {
+        e.preventDefault();
+        return;
+      }
+
+      const { scrollTop, scrollHeight, clientHeight } = mainEl;
+      const currentY = e.touches[0]?.clientY ?? 0;
+      const goingDown = currentY > startY; // finger down → trying to scroll past top
+      const goingUp = currentY < startY;   // finger up → trying to scroll past bottom
+      const atTop = scrollTop <= 0;
+      const atBottom = scrollTop + clientHeight >= scrollHeight - 1;
+
+      if (scrollHeight <= clientHeight || (goingDown && atTop) || (goingUp && atBottom)) {
+        e.preventDefault();
+      }
+    };
+
+    document.addEventListener("touchstart", onTouchStart, { passive: true });
+    document.addEventListener("touchmove", preventBounce, { passive: false });
+
+    return () => {
+      document.removeEventListener("touchstart", onTouchStart);
+      document.removeEventListener("touchmove", preventBounce);
+    };
+  }, []);
+
   async function refreshAuth() {
     try {
       const user = (await checkAuth()) as AuthUser | null;

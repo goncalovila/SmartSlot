@@ -121,7 +121,8 @@ export default function MobileManagerLayout({
 
   if (!user.park) {
     return (
-      <div className="flex flex-col h-screen bg-bg">
+      <div className="flex flex-col h-[100dvh] bg-bg">
+        <div className="shrink-0 bg-bg" style={{ height: "env(safe-area-inset-top)" }} />
         <MobileTopBar displayName={user.email} />
         <div className="flex flex-1 flex-col items-center justify-center gap-6 text-text-subtle p-6 text-center">
           <p>Crie um estacionamento para ver os detalhes.</p>
@@ -139,10 +140,11 @@ export default function MobileManagerLayout({
   }
 
   return (
-    <div className="flex flex-col h-screen bg-bg">
+    <div className="flex flex-col h-[100dvh] bg-bg">
+      <div className="shrink-0 bg-bg" style={{ height: "env(safe-area-inset-top)" }} />
       <MobileTopBar displayName={user.park.name} />
 
-      <main className="flex-1 overflow-y-auto">
+      <main className="flex-1 overflow-y-auto overscroll-contain">
         {activeTab === "live" && (
           <LiveTab data={liveData} loading={loadingLive} error={errorLive} />
         )}
@@ -153,10 +155,7 @@ export default function MobileManagerLayout({
         )}
       </main>
 
-      <nav
-        className="border-t border-border bg-surface shrink-0"
-        style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
-      >
+      <nav className="border-t border-border bg-surface shrink-0">
         <div className="flex">
           <BottomTabButton
             active={activeTab === "live"}
@@ -184,6 +183,7 @@ export default function MobileManagerLayout({
             label="Conta"
           />
         </div>
+        <div style={{ height: "env(safe-area-inset-bottom)" }} />
       </nav>
     </div>
   );
