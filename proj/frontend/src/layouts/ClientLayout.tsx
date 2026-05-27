@@ -19,7 +19,7 @@ export default function ClientLayout() {
       setLoadingUser(true);
 
       const authenticatedUser = (await checkAuth()) as AuthUser;
-    
+
       setUser(authenticatedUser);
     } catch {
       setUser(null);

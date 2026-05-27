@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.*;
 
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import ua.ies.smartslot.dto.*;
+import ua.ies.smartslot.enums.SpotType;
 import ua.ies.smartslot.security.CustomUserDetails;
 import ua.ies.smartslot.service.ParkManagementService;
 import java.util.List;
@@ -132,8 +133,10 @@ public class ParkController {
     }
 
     @GetMapping("/client/parks/access")
-    public ResponseEntity<List<OccupancySummaryDTO>> getAccessibleParks(@AuthenticationPrincipal CustomUserDetails principal) {
-        return ResponseEntity.ok(parkManagementService.getAccessibleParks(principal.getId()));
+    public ResponseEntity<List<OccupancySummaryDTO>> getAccessibleParks(
+            @AuthenticationPrincipal CustomUserDetails principal,
+            @RequestParam(required = false) SpotType type) {
+        return ResponseEntity.ok(parkManagementService.getAccessibleParks(principal.getId(), type));
     }
 
     @DeleteMapping("/client/parks/{parkId}/access")

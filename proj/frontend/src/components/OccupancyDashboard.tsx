@@ -1,5 +1,5 @@
-import { Navigation, CarFront, EvCharger, Accessibility, Bike, BadgeCheck } from "lucide-react";
-import * as React from "react";
+import { CarFront, EvCharger, Accessibility, Bike, BadgeCheck } from "lucide-react";
+import type { ReactNode } from "react";
 import type { SpotTypeStats, OccupancyDashboardDTO } from "../types/occupancy.ts";
 
 interface OccupancyDashboardProps {
@@ -42,7 +42,7 @@ function SpotCard({ stats, label, color, bgColor, icon, showInactive = false }: 
     label: string;
     color: string;
     bgColor: string;
-    icon: React.ReactNode;
+    icon: ReactNode;
     showInactive?: boolean;
 }) {
     const availabilityPct = stats.activeCount > 0
@@ -50,32 +50,32 @@ function SpotCard({ stats, label, color, bgColor, icon, showInactive = false }: 
         : 0;
 
     return (
-        <div className="card flex flex-col gap-3">
+        <div className="flex flex-col gap-2 rounded-2xl border border-gray-200 shadow-sm p-3 sm:p-6 sm:gap-3 bg-white">
             {/* Icon + label row */}
             <div className="flex items-center justify-between">
-                <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ backgroundColor: bgColor, color }}>
+                <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center shrink-0" style={{ backgroundColor: bgColor, color }}>
                     {icon}
                 </div>
-                <span className="text-xs font-semibold tracking-wider" style={{ color }}>
+                <span className="text-[10px] sm:text-xs font-semibold tracking-wider" style={{ color }}>
                     {label}
                 </span>
             </div>
 
             {/* Count */}
             <div className="flex items-baseline gap-1">
-                <span className="text-4xl font-semibold" style={{ color }}>
+                <span className="text-2xl sm:text-4xl font-semibold" style={{ color }}>
                     {stats.availableCount}
                 </span>
-                <span className="text-lg text-gray-400">/ {stats.activeCount}</span>
+                <span className="text-sm sm:text-lg text-gray-400">/ {stats.activeCount}</span>
             </div>
 
             {/* Status */}
             {stats.activeCount === 0 ? (
-                <span className="text-sm font-medium" style={{ color: "#9ca3af" }}>
+                <span className="text-xs sm:text-sm font-medium" style={{ color: "#9ca3af" }}>
                     Indisponível
                 </span>
             ) : (
-                <span className="text-sm font-medium" style={{ color: stats.available ? "#15803d" : "#dc2626" }}>
+                <span className="text-xs sm:text-sm font-medium" style={{ color: stats.available ? "#15803d" : "#dc2626" }}>
                     {stats.available ? "Disponível" : "Cheio"}
                 </span>
             )}
@@ -130,37 +130,33 @@ export default function OccupancyDashboard({ data }: OccupancyDashboardProps) {
         (data.booked ? data.booked.available : false);
 
     return (
-        <div className="flex flex-col gap-6 p-6">
+        <div className="flex flex-col gap-4 p-4 sm:gap-6 sm:p-6">
             {/* ── Header ── */}
-            <div className="flex items-start justify-between">
-                <div className="flex flex-col gap-1">
-                    <div className="flex items-center gap-3">
-                        <h1 className="text-2xl font-bold text-primary">{data.name}</h1>
-                        <span className="flex items-center gap-1.5 border border-red-300 text-red-500 text-xs font-semibold px-3 py-1 rounded-full">
-                            <span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse" />
-                            LIVE STATUS
+            <div className="flex items-start justify-between gap-2">
+                <div className="flex flex-col gap-0.5 min-w-0">
+                    <div className="flex items-center gap-2 flex-wrap">
+                        <h1 className="text-lg sm:text-2xl font-bold text-primary truncate">{data.name}</h1>
+                        <span className="flex items-center gap-1 border border-red-300 text-red-500 text-[10px] sm:text-xs font-semibold px-2 py-0.5 rounded-full shrink-0">
+                            <span className="w-1 h-1 rounded-full bg-red-500 animate-pulse" />
+                            LIVE
                         </span>
                     </div>
-                    <p className="text-sm text-text-muted">
+                    <p className="text-xs sm:text-sm text-text-muted truncate">
                         {data.address}
-                        <span className="mx-1.5">•</span>
+                        <span className="mx-1">•</span>
                         <span style={{ color: totalActiveSpots === 0 ? "#9ca3af" : isOverallAvailable ? "#15803d" : "#dc2626" }}>
                             {totalActiveSpots === 0 ? "Indisponível" : isOverallAvailable ? "Disponível" : "Cheio"}
                         </span>
                     </p>
                 </div>
 
-                <button className="flex items-center gap-2 border border-border rounded-xl px-4 py-2.5 text-sm font-semibold text-text hover:bg-gray-50 transition">
-                    <Navigation size={16} />
-                    Direções
-                </button>
             </div>
 
             {/* ── Spot type cards ── */}
             {!isManagerView && visibleTypes.length === 0 ? (
                 <p className="text-sm text-text-muted">Sem lugares disponíveis de momento.</p>
             ) : (
-            <div className={`grid grid-cols-1 sm:grid-cols-2 ${gridColsClass[Math.min(totalCards, 5)] ?? "xl:grid-cols-4"} gap-4`}>
+            <div className={`grid grid-cols-2 ${gridColsClass[Math.min(totalCards, 5)] ?? "xl:grid-cols-4"} gap-3 sm:gap-4`}>
                 {visibleTypes.map((type) => (
                     <SpotCard
                         key={type.key}

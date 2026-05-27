@@ -164,10 +164,11 @@ export async function getAuthorizedClients(
   }
 }
 
-export async function getAccessibleParks(
-): Promise<OccupancySummaryDTO[]> {
+export async function getAccessibleParks(type?: string | null): Promise<OccupancySummaryDTO[]> {
   try {
-    const response = await api.get<OccupancySummaryDTO[]>(`/client/parks/access`);
+    const response = await api.get<OccupancySummaryDTO[]>(`/client/parks/access`, {
+      params: type ? { type } : {},
+    });
     return response.data;
   } catch (error) {
     handleApiError(error, "Erro ao carregar clientes autorizados.");

@@ -28,7 +28,7 @@ export default function ManagerLayout() {
 
   useEffect(() => {
     void loadUser();
-    
+
     window.addEventListener("authChanged", loadUser);
 
     return () => {

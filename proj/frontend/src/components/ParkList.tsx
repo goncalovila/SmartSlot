@@ -1,6 +1,6 @@
 import { useEffect, useState, useCallback } from "react";
-import {getParks} from "../services/OccupancyService.ts";
-import type {OccupancySummaryDTO, } from "../types/occupancy.ts";
+import { getParks } from "../services/OccupancyService.ts";
+import type { OccupancySummaryDTO } from "../types/occupancy.ts";
 import { getAccessibleParks } from "../services/parkManagementService";
 import { useParksLive } from "../hooks/useParksLive";
 
@@ -90,10 +90,10 @@ function ParkCard({
 }
 
 export default function ParkList({ onSelectPark, selectedParkId, includeAccessiblePrivateParks = false }: ParkListProps) {
-  const [parks, setParks]               = useState<OccupancySummaryDTO[]>([]);
+  const [parks, setParks]         = useState<OccupancySummaryDTO[]>([]);
   const [activeFilter, setActiveFilter] = useState<SpotType>(null);
-  const [loading, setLoading]           = useState(true);
-  const [error, setError]               = useState<string | null>(null);
+  const [loading, setLoading]     = useState(true);
+  const [error, setError]         = useState<string | null>(null);
 
   const fetchParks = useCallback(async () => {
     try {
@@ -105,7 +105,7 @@ export default function ParkList({ onSelectPark, selectedParkId, includeAccessib
         return;
       }
 
-      const accessiblePrivateParks = await getAccessibleParks();
+      const accessiblePrivateParks = await getAccessibleParks(activeFilter);
 
       const parksById = new Map<number, OccupancySummaryDTO>();
 
@@ -131,32 +131,16 @@ export default function ParkList({ onSelectPark, selectedParkId, includeAccessib
     void fetchParks();
   }, [fetchParks]);
   
-  const liveParks = useParksLive(parks);
+  const liveParks = useParksLive(parks, activeFilter);
 
   return (
     <div className="flex flex-col w-full h-full bg-white">
 
-      {/* Search */}
-      <div className="px-4 pt-4 pb-3">
-        <label className="park-search">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-gray-400 shrink-0">
-            <circle cx="11" cy="11" r="8" />
-            <path d="m21 21-4.35-4.35" />
-          </svg>
-          <input
-            type="search"
-            placeholder="Pesquisar estacionamentos..."
-            disabled
-            title="Funcionalidade em breve"
-          />
-        </label>
-      </div>
-
       {/* Filter pills */}
       <div
-          className="flex justify-between px-4 py-3 border-b border-border-light"
-          role="tablist"
-          aria-label="Filtrar por tipo"
+        className="flex justify-between px-4 pt-4 pb-3 border-b border-border-light"
+        role="tablist"
+        aria-label="Filtrar por tipo"
       >
         {FILTER_TABS.map((tab) => (
           <button

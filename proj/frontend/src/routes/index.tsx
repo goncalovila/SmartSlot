@@ -17,7 +17,6 @@ import ManagerAuthorizedClientsPage from "../pages/ManagerAuthorizedClientsPage.
 import ClientAccessibleParksPage from "../pages/ClientAccessibleParksPage.tsx";
 import ManagerAlertsPage from "../pages/ManagerAlertsPage.tsx";
 import ClientLayout from "../layouts/ClientLayout.tsx";
-
 export default function AppRoutes() {
     return (
         <Routes>

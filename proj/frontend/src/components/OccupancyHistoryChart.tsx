@@ -223,8 +223,8 @@ export default function OccupancyHistoryChart({
   }, [mode, pollingIntervalMs, fetchLiveData, fetchLiveHistory]);
 
   return (
-    <div className="card w-full">
-      <div className="mb-6">
+    <div className="card w-full !p-4 sm:!p-6">
+      <div className="mb-4 sm:mb-6">
         <h2 className="text-lg font-semibold text-primary">
           Histórico de Ocupação
         </h2>
@@ -246,7 +246,7 @@ export default function OccupancyHistoryChart({
       {error && <p className="status-error">{error}</p>}
 
       {!loading && !error && data.length > 0 && (
-        <div className="h-[320px] w-full">
+        <div className="h-[280px] sm:h-[320px] w-full">
           <ResponsiveContainer width="100%" height="100%">
             <AreaChart data={data}>
               <defs>

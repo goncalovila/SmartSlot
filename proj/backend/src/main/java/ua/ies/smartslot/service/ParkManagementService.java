@@ -12,6 +12,7 @@ import org.springframework.web.server.ResponseStatusException;
 import ua.ies.smartslot.dto.*;
 import ua.ies.smartslot.enums.Role;
 import ua.ies.smartslot.enums.SpotState;
+import ua.ies.smartslot.enums.SpotType;
 import ua.ies.smartslot.enums.Visibility;
 import ua.ies.smartslot.exception.ResourceNotFoundException;
 import ua.ies.smartslot.model.Floor;
@@ -473,7 +474,7 @@ public class ParkManagementService {
                 .collect(Collectors.toList());
     }
 
-    public List<OccupancySummaryDTO> getAccessibleParks(Long clientId){
+    public List<OccupancySummaryDTO> getAccessibleParks(Long clientId, SpotType type){
         User client = userRepository.findById(clientId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Cliente nao encontrado com id: " + clientId));
 
@@ -482,7 +483,6 @@ public class ParkManagementService {
         }
 
         return client.getAuthorizedParks().stream()
-                // map each Park in the stream to a corresponding ParkSummaryDTO
                 .map(park -> {
                     OccupancySummaryDTO dto = new OccupancySummaryDTO();
 
@@ -490,11 +490,15 @@ public class ParkManagementService {
                     dto.setName(park.getName());
                     dto.setAddress(park.getAddress());
 
-                    dto.setActiveCount(spotRepository.countByParkIdAndState(park.getId(), SpotState.ACTIVE));
-                    dto.setOccupiedCount(spotRepository.countOccupiedByParkId(park.getId()));
+                    if (type == null) {
+                        dto.setActiveCount(spotRepository.countByParkIdAndState(park.getId(), SpotState.ACTIVE));
+                        dto.setOccupiedCount(spotRepository.countOccupiedByParkId(park.getId()));
+                    } else {
+                        dto.setActiveCount(spotRepository.countByParkIdAndTypeAndState(park.getId(), type, SpotState.ACTIVE));
+                        dto.setOccupiedCount(spotRepository.countOccupiedByParkIdAndType(park.getId(), type));
+                    }
 
                     return dto;
-                    // this makes so parks with zero spots of that type aren't displayed
                 }).filter(dto -> dto.getActiveCount() > 0).toList();
     }
 
