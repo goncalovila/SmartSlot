@@ -41,6 +41,12 @@ public class AnalyticsController {
     }
 
     @GetMapping("/parks/{parkId}/occupancy-history/live")
+    @Operation(summary = "Obter histórico de ocupação em tempo real", description = "Retorna os dados de ocupação do parque para o dia atual em modo live.")
+    @ApiResponses(value = {
+        @ApiResponse(responseCode = "200", description = "Histórico de ocupação live obtido com sucesso", content = @Content(mediaType = "application/json", schema = @Schema(implementation = SendOccupancyHistoryDTO.class))),
+        @ApiResponse(responseCode = "404", description = "Parque não encontrado", content = @Content),
+        @ApiResponse(responseCode = "500", description = "Erro interno do servidor", content = @Content)
+    })
     public ResponseEntity<SendOccupancyHistoryDTO> getLiveOccupancyHistory(
         @PathVariable Long parkId
     ) {
@@ -307,6 +313,15 @@ public class AnalyticsController {
     }
 
     @GetMapping("/gestor/parks/available/spots/type")
+    @Operation(summary = "Obter tipos de lugares disponíveis", description = "Devolve os tipos de lugares que existem no parque")
+    @ApiResponses(value = {
+        @ApiResponse(responseCode = "200", description = "Histórico de ocupação live obtido com sucesso", content = @Content(mediaType = "application/json", schema = @Schema(implementation = SendOccupancyHistoryDTO.class))),
+        @ApiResponse(responseCode = "401", description = "Sem autenticação", content = @Content),
+        @ApiResponse(responseCode = "403", description = "Utilizador sem premissão", content = @Content),
+        @ApiResponse(responseCode = "404", description = "Parque não encontrado", content = @Content),
+        @ApiResponse(responseCode = "500", description = "Erro interno do servidor", content = @Content)
+    })
+
     public ResponseEntity<ParkSpotsTypeAvailablesDTO> getAvailableSpots(@AuthenticationPrincipal CustomUserDetails principal){
         return ResponseEntity.ok(analyticsService.getAvailableSpots(principal.getParkId()));
     }
