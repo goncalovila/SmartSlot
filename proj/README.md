@@ -30,13 +30,13 @@ $ docker compose up --build
 To stop and remove containers:
 
 ```bash
-docker compose down
+$ docker compose down
 ```
 
 To also delete the database volume:
 
 ```bash
-docker compose down -v
+$ docker compose down -v
 ```
 
 ---
